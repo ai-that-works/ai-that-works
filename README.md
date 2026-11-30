@@ -12,9 +12,11 @@
 
 <div align="center">
 <h2>🦄 <strong>Next Episode</strong></h2>
-<h3><strong>Building Evals on Production Data</strong></h3>
+<h3><strong>Agentic Backpressure at Scale</strong></h3>
 <p><strong>Tuesday, December 1, 2026 at 10 AM PST</strong></p>
-<p><em>We’ve done a ton of deep dives on eval design and eval frameworks, today we’re gonna talk about practical examples for taking production data and using to design and extend your eval system.
+<p><em>When swarms of coding agents are shipping more code than any human can read, how do you keep the codebase on track? Reviewing every diff stops being an option, so the answer has to be built into the system.
+
+We covered the basics of agentic backpressure in earlier episodes. This time we'll go further and look at how to apply it at scale: deterministic feedback loops like types, tests, linters and CI, and how to design them so agents catch their own mistakes before you ever see them. We'll also talk about how to tell when your backpressure is too weak, and how to keep a vibe-coded codebase healthy as it grows.
 
 Meet the Speakers🧑‍💻​
 
@@ -23,7 +25,7 @@ Meet the Speakers🧑‍💻​
 ​Meet Dex Horthy, founder at HumanLayer and coiner of the term Context Engineering. He spent 10+ years building devops tools at Replicated, Sprout Social and JPL. DevOps junkie turned AI Engineer.
 </em></p>
 
-<a href="https://luma.com/evals-on-prod-data" target="_blank">
+<a href="https://luma.com/backpressure-at-scale" target="_blank">
 <img src="https://img.shields.io/badge/🦄_REGISTER_NOW-Join_Live_Session-ff4444?style=for-the-badge&logo=calendar" alt="Register Now">
 </a>
 
@@ -108,12 +110,14 @@ Before joining, get familiar with our toolkit:
           <span style="background: #dc3545; color: white; padding: 2px 6px; border-radius: 3px; font-size: 11px; font-weight: bold;">UPCOMING</span>
         </div>
         <div style="color: #666; font-size: 13px; margin-bottom: 4px;">2026-12-01</div>
-        <div style="font-size: 16px; line-height: 1.3; margin-bottom: 6px;"><strong>#83</strong>: Building Evals on Production Data</div>
+        <div style="font-size: 16px; line-height: 1.3; margin-bottom: 6px;"><strong>#83</strong>: Agentic Backpressure at Scale</div>
         <div style="font-size: 13px; color: #666;">
-          <a href="./2026-12-01-building-evals-on-production-data">code</a> • <a href="https://luma.com/evals-on-prod-data">register</a>
+          <a href="./2026-12-01-agentic-backpressure-at-scale">code</a> • <a href="https://luma.com/backpressure-at-scale">register</a>
         </div>
       </div>
-    </td><td><div style="padding: 8px 0; line-height: 1.5;">We’ve done a ton of deep dives on eval design and eval frameworks, today we’re gonna talk about practical examples for taking production data and using to design and extend your eval system.
+    </td><td><div style="padding: 8px 0; line-height: 1.5;">When swarms of coding agents are shipping more code than any human can read, how do you keep the codebase on track? Reviewing every diff stops being an option, so the answer has to be built into the system.
+
+We covered the basics of agentic backpressure in earlier episodes. This time we'll go further and look at how to apply it at scale: deterministic feedback loops like types, tests, linters and CI, and how to design them so agents catch their own mistakes before you ever see them. We'll also talk about how to tell when your backpressure is too weak, and how to keep a vibe-coded codebase healthy as it grows.
 
 Meet the Speakers🧑‍💻​
 
