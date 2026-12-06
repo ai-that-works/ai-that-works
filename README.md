@@ -12,11 +12,9 @@
 
 <div align="center">
 <h2>🦄 <strong>Next Episode</strong></h2>
-<h3><strong>Agentic Backpressure at Scale</strong></h3>
-<p><strong>Tuesday, December 1, 2026 at 10 AM PST</strong></p>
-<p><em>When swarms of coding agents are shipping more code than any human can read, how do you keep the codebase on track? Reviewing every diff stops being an option, so the answer has to be built into the system.
-
-We covered the basics of agentic backpressure in earlier episodes. This time we'll go further and look at how to apply it at scale: deterministic feedback loops like types, tests, linters and CI, and how to design them so agents catch their own mistakes before you ever see them. We'll also talk about how to tell when your backpressure is too weak, and how to keep a vibe-coded codebase healthy as it grows.
+<h3><strong>Property Testing and Formal Verification for UIs, with Oskar Wickstrom, creator of Bombadil</strong></h3>
+<p><strong>Tuesday, December 8, 2026 at 10 AM PST</strong></p>
+<p><em>We've gone deep many times on back pressure and how to give great feedback to your agents. For UIs, though, things get a little trickier. Oskar Wickstrom from Antithesis will walk through designing the OSS project Bombadil, a formal verification / property testing system for UIs and front ends, an area which is widely regarded as impossible or impractical for formal verification.
 
 Meet the Speakers🧑‍💻​
 
@@ -25,7 +23,7 @@ Meet the Speakers🧑‍💻​
 ​Meet Dex Horthy, founder at HumanLayer and coiner of the term Context Engineering. He spent 10+ years building devops tools at Replicated, Sprout Social and JPL. DevOps junkie turned AI Engineer.
 </em></p>
 
-<a href="https://luma.com/backpressure-at-scale" target="_blank">
+<a href="https://luma.com/formal-verification-for-uis" target="_blank">
 <img src="https://img.shields.io/badge/🦄_REGISTER_NOW-Join_Live_Session-ff4444?style=for-the-badge&logo=calendar" alt="Register Now">
 </a>
 
@@ -109,10 +107,29 @@ Before joining, get familiar with our toolkit:
         <div style="margin-bottom: 2px;">
           <span style="background: #dc3545; color: white; padding: 2px 6px; border-radius: 3px; font-size: 11px; font-weight: bold;">UPCOMING</span>
         </div>
+        <div style="color: #666; font-size: 13px; margin-bottom: 4px;">2026-12-08</div>
+        <div style="font-size: 16px; line-height: 1.3; margin-bottom: 6px;"><strong>#84</strong>: Property Testing and Formal Verification for UIs, with Oskar Wickstrom, creator of Bombadil</div>
+        <div style="font-size: 13px; color: #666;">
+          <a href="./2026-12-08-property-testing-formal-verification-for-uis">code</a> • <a href="https://luma.com/formal-verification-for-uis">register</a>
+        </div>
+      </div>
+    </td><td><div style="padding: 8px 0; line-height: 1.5;">We've gone deep many times on back pressure and how to give great feedback to your agents. For UIs, though, things get a little trickier. Oskar Wickstrom from Antithesis will walk through designing the OSS project Bombadil, a formal verification / property testing system for UIs and front ends, an area which is widely regarded as impossible or impractical for formal verification.
+
+Meet the Speakers🧑‍💻​
+
+​​Meet Vaibhav Gupta, one of the creators of BAML and YC alum. He spent 10 years in AI performance optimization at places like Google, Microsoft, and D. E. Shaw. He loves diving deep and chatting about anything related to Gen AI and Computer Vision!
+
+​Meet Dex Horthy, founder at HumanLayer and coiner of the term Context Engineering. He spent 10+ years building devops tools at Replicated, Sprout Social and JPL. DevOps junkie turned AI Engineer.
+</div></td></tr>
+<tr><td>
+      <div style="padding: 8px 0;">
+        <div style="margin-bottom: 2px;">
+          <span style="background: #28a745; color: white; padding: 2px 6px; border-radius: 3px; font-size: 11px; font-weight: bold;">PAST</span>
+        </div>
         <div style="color: #666; font-size: 13px; margin-bottom: 4px;">2026-12-01</div>
         <div style="font-size: 16px; line-height: 1.3; margin-bottom: 6px;"><strong>#83</strong>: Agentic Backpressure at Scale</div>
         <div style="font-size: 13px; color: #666;">
-          <a href="./2026-12-01-agentic-backpressure-at-scale">code</a> • <a href="https://luma.com/backpressure-at-scale">register</a>
+          <a href="./2026-12-01-agentic-backpressure-at-scale">code</a>
         </div>
       </div>
     </td><td><div style="padding: 8px 0; line-height: 1.5;">When swarms of coding agents are shipping more code than any human can read, how do you keep the codebase on track? Reviewing every diff stops being an option, so the answer has to be built into the system.

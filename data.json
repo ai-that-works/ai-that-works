@@ -1,6 +1,26 @@
 {
   "episodes": [
     {
+      "folder": "2026-12-08-property-testing-formal-verification-for-uis",
+      "guid": "aitw-084",
+      "title": "Property Testing and Formal Verification for UIs, with Oskar Wickstrom, creator of Bombadil",
+      "description": "We've gone deep many times on back pressure and how to give great feedback to your agents. For UIs, though, things get a little trickier. Oskar Wickstrom from Antithesis will walk through designing the OSS project Bombadil, a formal verification / property testing system for UIs and front ends, an area which is widely regarded as impossible or impractical for formal verification.\n\nMeet the Speakers🧑‍💻​\n\n​​Meet Vaibhav Gupta, one of the creators of BAML and YC alum. He spent 10 years in AI performance optimization at places like Google, Microsoft, and D. E. Shaw. He loves diving deep and chatting about anything related to Gen AI and Computer Vision!\n\n​Meet Dex Horthy, founder at HumanLayer and coiner of the term Context Engineering. He spent 10+ years building devops tools at Replicated, Sprout Social and JPL. DevOps junkie turned AI Engineer.\n",
+      "event_link": "https://luma.com/formal-verification-for-uis",
+      "eventDate": "2026-12-08T18:00:00Z",
+      "event_type": "episode",
+      "media": {
+        "url": "https://www.youtube.com/playlist?list=PLi60mUelRAbFqfgymVfZttlkIyt0XHZjt",
+        "type": "video/youtube"
+      },
+      "links": {
+        "code": "https://github.com/ai-that-works/ai-that-works/tree/main/2026-12-08-property-testing-formal-verification-for-uis"
+      },
+      "season": 2,
+      "episode": 84,
+      "isPast": false,
+      "isWorkshop": false
+    },
+    {
       "folder": "2026-12-01-agentic-backpressure-at-scale",
       "guid": "aitw-083",
       "title": "Agentic Backpressure at Scale",
@@ -17,7 +37,7 @@
       },
       "season": 2,
       "episode": 83,
-      "isPast": false,
+      "isPast": true,
       "isWorkshop": false
     },
     {
@@ -1802,7 +1822,7 @@
     }
   ],
   "meta": {
-    "totalEpisodes": 86,
+    "totalEpisodes": 87,
     "completedEpisodes": 81,
     "upcomingEpisodes": 1,
     "workshops": 3,
@@ -1810,7 +1830,7 @@
       1,
       2
     ],
-    "lastUpdated": "2026-11-30T22:11:04.905Z",
+    "lastUpdated": "2026-12-04T16:01:19.346Z",
     "generatedBy": "validate-metadata.ts"
   }
 }
