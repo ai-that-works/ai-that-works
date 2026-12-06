@@ -14,11 +14,11 @@ description: |
 event_link: https://luma.com/backpressure-at-scale
 eventDate: 2026-12-01T18:00:00Z
 media:
-  url: https://www.youtube.com/playlist?list=PLi60mUelRAbFqfgymVfZttlkIyt0XHZjt
+  url: https://www.youtube.com/watch?v=pg9lbGDUZUs
   type: video/youtube
 links:
   code: https://github.com/ai-that-works/ai-that-works/tree/main/2026-12-01-agentic-backpressure-at-scale
-  # no youtube link here yet
+  youtube: https://www.youtube.com/watch?v=pg9lbGDUZUs
 season: 2
 episode: 83
 event_type: episode

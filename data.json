@@ -29,10 +29,11 @@
       "eventDate": "2026-12-01T18:00:00Z",
       "event_type": "episode",
       "media": {
-        "url": "https://www.youtube.com/playlist?list=PLi60mUelRAbFqfgymVfZttlkIyt0XHZjt",
+        "url": "https://www.youtube.com/watch?v=pg9lbGDUZUs",
         "type": "video/youtube"
       },
       "links": {
+        "youtube": "https://www.youtube.com/watch?v=pg9lbGDUZUs",
         "code": "https://github.com/ai-that-works/ai-that-works/tree/main/2026-12-01-agentic-backpressure-at-scale"
       },
       "season": 2,
@@ -1823,14 +1824,14 @@
   ],
   "meta": {
     "totalEpisodes": 87,
-    "completedEpisodes": 81,
+    "completedEpisodes": 82,
     "upcomingEpisodes": 1,
     "workshops": 3,
     "seasons": [
       1,
       2
     ],
-    "lastUpdated": "2026-12-04T16:01:19.346Z",
+    "lastUpdated": "2026-12-06T02:28:57.585Z",
     "generatedBy": "validate-metadata.ts"
   }
 }

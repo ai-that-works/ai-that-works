@@ -16,8 +16,34 @@
       <link>https://github.com/ai-that-works/ai-that-works</link>
     </image>
     <atom:link href="https://github.com/ai-that-works/ai-that-works/raw/main/feed.xml" rel="self" type="application/rss+xml" />
-    <lastBuildDate>Fri, 04 Dec 2026 16:01:19 GMT</lastBuildDate>
+    <lastBuildDate>Sun, 06 Dec 2026 02:28:57 GMT</lastBuildDate>
     <ttl>1440</ttl>
+    <item>
+      <title><![CDATA[Agentic Backpressure at Scale]]></title>
+      <description><![CDATA[When swarms of coding agents are shipping more code than any human can read, how do you keep the codebase on track? Reviewing every diff stops being an option, so the answer has to be built into the system.
+
+We covered the basics of agentic backpressure in earlier episodes. This time we'll go further and look at how to apply it at scale: deterministic feedback loops like types, tests, linters and CI, and how to design them so agents catch their own mistakes before you ever see them. We'll also talk about how to tell when your backpressure is too weak, and how to keep a vibe-coded codebase healthy as it grows.
+
+Meet the Speakers🧑‍💻​
+
+​​Meet Vaibhav Gupta, one of the creators of BAML and YC alum. He spent 10 years in AI performance optimization at places like Google, Microsoft, and D. E. Shaw. He loves diving deep and chatting about anything related to Gen AI and Computer Vision!
+
+​Meet Dex Horthy, founder at HumanLayer and coiner of the term Context Engineering. He spent 10+ years building devops tools at Replicated, Sprout Social and JPL. DevOps junkie turned AI Engineer.
+
+
+Watch: https://www.youtube.com/watch?v=pg9lbGDUZUs
+Code: https://github.com/ai-that-works/ai-that-works/tree/main/2026-12-01-agentic-backpressure-at-scale
+Event: https://luma.com/backpressure-at-scale
+
+AI That Works - Weekly conversations about production-ready AI engineering with live coding and Q&A.]]></description>
+      <link>https://www.youtube.com/watch?v=pg9lbGDUZUs</link>
+      <guid isPermaLink="false">aitw-083</guid>
+      <pubDate>Tue, 01 Dec 2026 18:00:00 GMT</pubDate>
+      <category>Technology</category>
+      <category>Software Engineering</category>
+      <category>Artificial Intelligence</category>
+      <enclosure url="https://www.youtube.com/watch?v=pg9lbGDUZUs" type="video/youtube" />
+    </item>
     <item>
       <title><![CDATA[No Vibes Allowed: Shipping in the Opus 5.5 Era]]></title>
       <description><![CDATA[This week on the podcast we're hosting another session of our No Vibes Allowed series, where we skip the slides and write real code, live, to solve real problems. In this episode, Dex will demo his new workflow for shipping software in the era of Opus 5.5. He's shipped a lot of new work lately, with new skills and a new setup. This is a good chance to watch someone at the forefront of this work use these models day to day.

@@ -1,0 +1,988 @@
+@dexhorthy (00:00.832)
+What's up, y'all? Welcome to AI That Works. We got Vibob and Avery. Today we are doing what was it? Delete your code base? Rewrite your code?
+
+@vaibcode (00:00.92)
+and
+
+@vaibcode (00:08.62)
+Rewrite your whole code base all the time.
+
+@dexhorthy (00:14.092)
+Right I hope I spelled that right.
+
+@dexhorthy (00:20.302)
+Code base. Amazing.
+
+@vaibcode (00:24.16)
+And then Avery you might want to rejoin and reconnect to the right audio. Because if you're using my desk, you'll have my it'll connect to my mic and camera. But
+
+@dexhorthy (00:25.592)
+Always.
+
+avery (00:32.491)
+I didn't I didn't realize there was a way to plug into your desk.
+
+@dexhorthy (00:33.102)
+Amazing.
+
+@vaibcode (00:35.362)
+There's a little wire there. You'll see it. what's up everyone? This is AI That Works, and you're joined by your regular co-hosts, Dexter and myself, Ibov. Dexter's over at MTS over at Factory, where they build amazing software agentec systems that help automate your engineering workflows. We're over here at Boundary, where we build BAML, a new programming language for agentec first engineering. And we're gonna be joined by a special guest today.
+
+Avery, who's owned an engineer of boundary, who's been actually investigating a lot of interesting work. But there's a really interesting topic that we have in mind for us today, and that is rewrite your whole code base every single time, every single quarter, every single week if you have to. And I'm exaggerating, don't take that literally.
+
+@dexhorthy (01:16.224)
+And to to be clear, this is about this is about verification and back pressure and like if you have a if you have a way to test that the thing does what you want it to do, then you can rewrite it whenever you want.
+
+@vaibcode (01:29.162)
+Exactly. Exact it's like we say it a little fasciciously 'cause like rewrite your whole code base, but in practicality what we really mean is like Yeah, there you go.
+
+@dexhorthy (01:30.765)
+And I love
+
+@dexhorthy (01:38.318)
+This is my this is my favorite tweet of all time. This is from July, yeah. the Boris advice was delete your skills every every new model, and the the Tuxedo Sam advice is yeah, you're gonna love delete your code base.
+
+@vaibcode (01:47.148)
+Yeah.
+
+@vaibcode (01:52.837)
+and to go chat about this, I think we're gonna have a really fun time where we go through something. But before we get into the gist of it, Dexter, I think Twitter isn't connecting. I tried three times. Do you wanna mind tweeting? I don't know why Riverside is no longer connecting to Twitter. I'll have to email them because I tried reconnecting the account.
+
+@dexhorthy (02:10.824)
+do you still have my password? That's terrifying.
+
+@vaibcode (02:13.726)
+You've logged into my computer like months ago and I actually realized I I've just tried that today. So I can start tweeting on your behalf if you'd like. You cannot double the tweets.
+
+@dexhorthy (02:16.939)
+@dexhorthy (02:21.366)
+Alright. You are now part of my attack surface. But yes, send me the Twitch link in in the studio chat and I'll post it.
+
+@vaibcode (02:28.007)
+let me get you this. how do I get the I actually don't know how okay, there we go.
+
+@dexhorthy (02:35.384)
+Guys, I'm so excited to delete my codebase. I'm literally deleting my codebase this week. human layer is officially shutting down. Well, we're technically keeping the code base, but we will be deleting the deleting the infrastructure.
+
+@vaibcode (02:41.356)
+Are you really?
+
+@vaibcode (02:48.8)
+That's funny. and Avery, and I know you looked into this research a little bit. Why don't you kick us off with like this guaranteed hyperbol hyperbolic statement? But what's the more tempered way of what we're actually trying to say here?
+
+avery (03:06.661)
+startup you guys can hear me right is this good okay so I mean obviously you don't want to be deleting your code base every time. I do you want me to just kick off the the presentation here? Okay. so back in August I I gave a a presentation at our unconference thing talking about how all slop starts as bad data structures.
+
+@vaibcode (03:18.892)
+Yeah, just go for it.
+
+avery (03:32.871)
+basically just over time w one of the main takeaways was that over time agents build up this like this slop when they incrementally work on a code base. And one of the options that I talked about for fixing this was coming up with your entire spec and all your requirements completely ahead of time.
+
+and knowing exactly what you need, because agents are very good at like one shotting di good data structures and good like architecture if you if you give them everything up front. And I said this this isn't really Yeah, sorry.
+
+@dexhorthy (04:11.182)
+Okay, the Sorry, so just to restate like the challenge comes when you would expect like what a human would do well is like, hey, we're gonna evolve this data structure over time as we get new features, as we get new requirements.
+
+@vaibcode (04:11.617)
+Yeah.
+
+avery (04:24.327)
+Yeah, exactly.
+
+@vaibcode (04:24.931)
+Yeah. And this was actually one of our most popular videos so far, the data structure problem. You can go check out Avery's talk on that if you're interested in it. right over here. But I remember this n I'll stop I'll stop sharing it. Avery you can have it again. but the coolest thing that I remember in the talk is we had a little debate there where like we're like do you incrementally design things or do you design everything up front?
+
+@dexhorthy (04:35.892)
+Agents pick bad data structures.
+
+avery (04:52.817)
+Yeah, exactly. and the problem with that is you you cannot design everything up front. Like your your users will have different th they'll ask for features you never would have expected. You might need different performance characteristics than you expected, stuff like that. So I said explicitly that this was not feasible. and it's been it's been a few months since then.
+
+In in August, Bun shipped Bun w 1.4, which was a complete rewrite from Zig to Rust. GitHub ported copilots TypeScript runtime to Rust. Discord rewrote their entire electron app of like 10 years to Rust. Anthropic migrated their API to Rust. you can just yeah, i there's there's many a lot
+
+@vaibcode (05:37.784)
+A lot of rust.
+
+@dexhorthy (05:40.802)
+Yeah, welcome to the Welcome to AI That Works, the the Rust show.
+
+avery (05:45.765)
+Exactly. I don't think anybody could have predicted Rust would become the vibe coding language. But the yeah, there's there's a lot of cases of companies just completely rewriting their entire infrastructure apps in Rust and then just shipping it to prod. so
+
+@vaibcode (05:46.486)
+Yeah.
+
+avery (06:06.705)
+The the obvious problem with this is like you're rewriting your entire code base in a new programming language. No one is no no offense to Jared. I I don't think he read all one million editions. the Yeah, it's it's it it's impossible. so yeah, Biwok definitely could have done it.
+
+@vaibcode (06:17.92)
+Yeah, there's just no way, it's not possible.
+
+@dexhorthy (06:19.214)
+He's
+
+@dexhorthy (06:23.928)
+Bybov could have done it.
+
+@vaibcode (06:26.143)
+No chance, dude. No one no one in the world. I just find it I it's insane though if you really think about it, like imagine and I rem I don't know if you guys remember the slack that he took on the flack that he took on Twitter for this. He was like, you just vibe code and vibe merge this thing in. And Twitter has hating on it for so long, and like no one believed it would actually work. That was insane if you remember that.
+
+avery (06:48.465)
+Yeah. I I did not think they would well, they merged it a little early. See he merged it on May, but I don't think anyone believed they would have shipped it in August. at least I didn't. I don't I don't know.
+
+@vaibcode (06:51.872)
+Yeah.
+
+avery (07:04.581)
+And and yeah, now now Discord is is rewriting their whole thing in Rust and and everybody's really happy about it. So it's it's interesting how things change. But this creates the obvious problem of reviewing it, right? And we know that it works because I'm sure you know all of the bun tests pass now. But is is it actually clean code? Is it maintainable without does it mat that that's another question.
+
+@dexhorthy (07:30.892)
+Does it matter? Well, I guess maintainability matters. Cleanliness cleanliness I I like I say, like slop is bad when it undermines your outcome. And so if your outcome is like, hey, I want to be able to maintain this for the next six months, then like then maintainab like cleanliness matters.
+
+avery (07:39.345)
+Yeah.
+
+avery (07:45.585)
+Yeah, so we're I I'm going to take the stance here that it matters, at least in in our in our experience at at Boundary, we're writing this programming language. at least to get people to use the programming language, it has to the the code has to be clean. Like it has to be clean enough that they're reading it and they're not like, okay, this is completely disgusting. so I'm gonna talk a little bit about how we've gone about
+
+@vaibcode (07:45.622)
+Yeah.
+
+avery (08:15.901)
+trying to ensure that the code is not gross while not having to read everything.
+
+@vaibcode (08:22.377)
+And a lot of Yeah, I think a lot of this conversation really stems from like this really interesting premise of like if you're going to be and Avery you can move on if you're ready to if you're going to be really ambitious with trying to write a shit ton of code, like how are you gonna rewrite your code base and then actually know that it didn't fuck up and that you gain all the benefits and the alpha that you want to without like like how do you know the rewrite was actually better?
+
+Like how do you know it's worth it? And like maybe you can measure some like external characteristics like performance. But I think one of the coolest parts about code is that it's malleable and that you can change it constantly. That's why we like code, not hardware. Because you can just make an update, deploy it, and like millions of people have it right away. And if your code is super rigid, then you can't update it very often. If your code is super buggy, you can't update it very often. No one will use it. So there's this fine balance you to strike every single time. So I think Avery has some interesting things here. Go ahead.
+
+avery (09:17.435)
+Yeah, so I'm gonna show two examples here. in no particular order. of a this is just like a basic implementation of a chess engine in VAML. If you're unfamiliar with VAML, it's somewhere between TypeScript and Rust. I'd say it's you you can sort of think of it as Rust with a garbage collector. so this is just a basic example of like
+
+The the chess engine just it generates like the all the legal moves from from a board. so this example it has this one class, the board is an array of strings, you know. This is this is what the code looks like, at least the the very beginning of it. and then here's run B. Many more data structures and the code looks
+
+like this. I don't I don't wanna bias anybody, but which which do you prefer? For maintainability, with the asterisk that it's for maintainability.
+
+@dexhorthy (10:27.414)
+I like the second one. I I feel like I you have this vibe, I don't I don't know I don't know how to describe this, but I remember in the early days of being a programmer, sorry, quick tangent here. Like when I was stuck on a bug or I was bored or I was burned down on whatever I was working on, I would like the way I would procrastinate is I would like click into the code of the libraries we were using. And I would go read the Python source, the Django source, I would go read like the Google Guava source of their Java and it like
+
+avery (10:28.936)
+Yes.
+
+@vaibcode (10:50.045)
+yeah.
+
+Yeah.
+
+@dexhorthy (10:56.108)
+Actually, really interesting and useful to see like how does Google write code for a library that's used by millions of people. And the thing that I noticed over time, like I would click into somebody else's code, I would start to notice like it f visually looked different because it used more of the programming languages like built in. There was more keywords, there was less just like functions and logic, and there was a lot more of like.
+
+the programming, like it was using all these Python class things and all these things that were built into the language. And it was it was very interesting to see like when you see more keywords, more classes, more of this, it in my brain somehow it feels more mature. I haven't ever said this out loud, but this is like I don't know, do you guys have this vibe as well?
+
+@vaibcode (11:27.97)
+Huh.
+
+@vaibcode (11:38.584)
+Can you flip back?
+
+avery (11:39.431)
+I I know what you mean, yeah. It's like like they'll use
+
+@dexhorthy (11:41.57)
+Yeah, flip back to the other one.
+
+@vaibcode (11:43.327)
+It's like the person the mastery is basically what it is. Like the person writing the code has more mastery over the system 'cause they know how to use it better. Whereas this one is just like I f it's like I just made it work, is what this feels like. Yeah. Yeah.
+
+@dexhorthy (11:51.959)
+Exactly.
+
+You could write this in any language. Like this is code you could write in other any language, whereas the other one is like, we're using the class system, we're using the interfaces. don't know. But it's a little vibes based, but I I'm I was curious if you guys have felt this.
+
+avery (12:04.359)
+No, exactly. No, like you can write I mean, well it doesn't matter these days, but you you can write Rust code that doesn't use ADTs at all. It's not gonna be good, but you can do that. or at least not idiomatic. It yeah, I th I think it's more idiomatic is is what I would say. but yeah, I I think the second one is definitely better for maintain maintainability.
+
+You know, this is completely stringly typed and this is strongly typed. it it makes much better use of the features of the language. so
+
+@vaibcode (12:46.198)
+I mean it's harder to make a mistake, right? So for example, like it's harder to make a mistake on like whose turn it is, like knowing it's white or black. You're not looking for Booleans all around. You're literally just able to re when you locally scan through that code on like the start rank, I don't have to remember is Boolean white or is Boolean is Boolean true white or is Boolean t true black. There's less implicit knowledge baked into the code. Okay.
+
+avery (12:57.298)
+Yeah.
+
+avery (13:07.963)
+Exactly. It's also it it leaves no room for like like in theory this string could be like Z and like, you know, what is Z as a chess piece? and yeah, both of these pass all the tests. Like I to for for reference I didn't this is this is like GPT six point something soul implementing based on like I gave it like a basic interface and just made it implement it against some tests.
+
+@vaibcode (13:14.987)
+Anything. Yeah.
+
+@vaibcode (13:24.28)
+Cool. Yeah.
+
+@vaibcode (13:34.944)
+And you're like, Yeah.
+
+avery (13:37.969)
+all these both of these are with like zero hand holding. I didn't do anything at all. This is the raw but but so th this is just vibes. Like what we're talking about is just vibes. I accidentally fast forwarded a little bit there, but it is actually or is it? Is it is it more than just vibes.
+
+These are various metrics from literature.
+
+@vaibcode (14:05.012)
+If you've seen SOPCode Bench, you might have seen this before. Some of these metrics are shared exactly the same way.
+
+avery (14:08.424)
+Yeah.
+
+Yeah, some of them are the same. and you can see like this is a sample size of one, but I I have run this and there's a blog post I wrote. There's it works if you do a lot of samples. there are metrics that correlate with this like more maintainable style that we tend to prefer or at least a boundary with our BAML code.
+
+@dexhorthy (14:36.694)
+I mean it's and the readability, I mean the thing about cognitive complexity, right, is like when I'm reading a function, I think it it does a good job of capturing how many layers do I have to hold in my head of like going down various paths. Okay, I'm reading this statement here that is ten lines in, and I am holding three if statements and a loop in my head of like that's the context of what this is executing in ver okay, yeah, here we go. All right. You got it.
+
+avery (15:03.995)
+Yeah, exactly. No, yeah.
+
+@vaibcode (15:04.258)
+Yeah, there you go.
+
+@dexhorthy (15:06.028)
+So this was this was like a pattern we learned in I I remember my first Golang PR, the senior engineer when I was at like, you know, do when I was like twenty four or whatever, the senior engineer like, we prefer early returns. Like rather than like if thing, go do a bunch of stuff, otherwise just return an error. It's like, no, return the error at the top, because now that's off my stack. I don't have to think about that anymore. I already know like, okay, now I know what state we're in and now we're less indented and I'm just reading this is the main logic.
+
+@vaibcode (15:27.009)
+Exactly.
+
+@vaibcode (15:32.48)
+And you always want the shorter block up front rather than a longer block down below, because it's easier to abort out of it.
+
+avery (15:32.487)
+Yeah, exactly.
+
+@dexhorthy (15:39.746)
+Well and this is also like when we were building API endpoints, you always want to validate first, you always wanna fail fast because you don't want to accidentally do work if the input data is invalid. You don't want change the state of your system. Yeah. Performance win and correctness win, but also cognitive win.
+
+@vaibcode (15:46.859)
+Exactly. Yeah. sure, there's a performance win too. Yeah, performance wins also are tur Yeah. So like what is cognitive complexity?
+
+avery (15:55.943)
+Yeah, so it's it's a heuristic, I mean all of these are, based on
+
+Each each if loop and match adds one and then adds one to like the cognitive complexity score, and then one per level of nesting. So one, two, three, four, five, six, and then it nests three, so nine. and then one, two, three, and then one nesting, so four. cyclomatic complexity, another one. It's just the number of independent paths, so one, two, three, four, five, and then this only has two.
+
+@vaibcode (16:17.561)
+nice.
+
+Nice. Okay.
+
+@vaibcode (16:31.531)
+I agree that the f second one is strictly better in almost every scenario in the in that first world.
+
+avery (16:34.427)
+Exactly. Yeah. in path it's the number of possible execution paths, so two, four, eight, and then just one with this filter and map.
+
+@vaibcode (16:49.116)
+wait, can you go back? I wanna really quickly understand this. Like so the tricky part is that first one says you could be any of those. And I have to understand, like, is there mutual exclusion or something else in there? I have to really logically think through that. The second one strictly tells me that, hey, it it is it's just a selector. I find all the ones where it's on and then I just pick the name.
+
+avery (17:02.739)
+Yeah.
+
+avery (17:08.423)
+Yeah, just straight up. And this one blows up like crazy.
+
+@dexhorthy (17:11.288)
+Bro, can we turn this into a can we turn this into an F P podcast? Can we can we be functional programming guys now?
+
+@vaibcode (17:17.752)
+I mean, I think part of the reason why Rust is so successful in terms of correctness is because it brought in a lot of the MapReduce like concepts into the language directly. And it made it zero cost, so you don't have to pay a penalty to do it. and I think that's one of the reasons why it's so clean to write Rust code.
+
+@dexhorthy (17:37.102)
+I mean Python and JavaScript also have also have map filter fold, but
+
+@vaibcode (17:40.833)
+Yeah, but every time you every time you opt into doing that, you've deliberately chosen to write slower code in Python and JavaScript. You're like Yeah. Anyway, that's
+
+@dexhorthy (17:48.29)
+That's fair. That's fair. Yeah.
+
+avery (17:49.593)
+yeah, in Python it it allocates the the lambda every single time and then Yeah. Nesting, it's just nesting. This is obviously worse, you know. Or you know, some people might say it's better, but they're wrong, so
+
+@dexhorthy (17:53.165)
+Yeah.
+
+@vaibcode (18:04.152)
+Yeah.
+
+@dexhorthy (18:04.194)
+Ha ha ha.
+
+avery (18:09.871)
+Exits, number of exits.
+
+@vaibcode (18:12.46)
+You definitely want fewer exits and functions. You want to have the minimum number of exits you can in a function when possible.
+
+avery (18:15.719)
+Yes. It is n notably like this is just kind of a directional thing. It's not like like having four exits is not necessarily worse than having three in depending on the scenario, you know.
+
+@vaibcode (18:29.101)
+And you can see that some of the stuff actually goes up. Like check this out. Go back to your metrics. You can actually see that like functions goes up, total exits goes up, and that makes sense. To have less cognitive complexity, I need to have more f I need to break apart my code more. But if I have too many functions and I have too little cognitive complexity, then I actually have more cognitive complexity because I have too much, like spread across too many places.
+
+@dexhorthy (18:29.59)
+I mean I prefer
+
+Yeah, yeah.
+
+avery (18:34.269)
+Yeah.
+
+avery (18:52.615)
+Yeah. and yeah, exits there's some stuff that doesn't like it it really depends on what you are implementing. some stuff that's like purely algorithmic, more like this, is like it makes it really obvious. And then like some code, you know, if you're just like parsing a file, it's not not as crazy.
+
+Yeah, and the way that we so so these are metrics, right? But what did we do to actually reinforce these?
+
+@vaibcode (19:24.216)
+Text her.
+
+@vaibcode (19:28.888)
+Sorry. I do agree with Dexter.
+
+@dexhorthy (19:30.328)
+Someone someone posted Claude Slop in the chat and I had to I had to call them out.
+
+@vaibcode (19:34.37)
+Wait, why? Is that Claud's is that Claud Slav? Run B easily, which is the scary part. maybe that is Claud Slav, you're right. hopefully it's not and hopefully you agree with this thought, but yes.
+
+@dexhorthy (19:41.816)
+It's it's
+
+avery (19:44.723)
+Yeah. yeah, but here's
+
+@vaibcode (19:47.222)
+What deterministic back pressure catches stringly type slop?
+
+@dexhorthy (19:48.172)
+It's even got the engagement bait question. Alright, sorry guys. Back up back on topic.
+
+@vaibcode (19:55.115)
+In case you're a real human, we apologize for our thing, but if you're a bot, fuck you.
+
+avery (19:59.537)
+Yeah. the funny thing is I actually the first the first version of the slide I wrote, it was the we have an early exit rule in our skill that tells it to prefer early exits. But I changed it to this one for some reason. I don't remember why. I told it to prefer a functional style. There's there's like twenty, thirty of these in our skill.
+
+@vaibcode (20:22.434)
+Wait, let's let's zoom out really fast. I think one of the most interesting things that that's really brought up like why did we ask this question? We asked this question because like if you're gonna rewrite your code base, if you go back to that first example that you had, Avery, what's interesting is if you don't really know how to use a language well, yourself as a human, it's really hard to metricize what's actually happening. And if you tell an LM to write code
+
+That code probably looks like any JavaScript code you've written. It probably looks very similar to Rust code you can write. It's not that different than any language you're gonna write. It's very reasonable for an LM to produce that code as output. If you've ever seen any of the scripts that you've had it go build on the side, you've probably seen this kind of code. And I think what we experienced when we did this is when we first told agents to write BAML, and we we kinda like we get this luxury of kind of explore these problems a little bit before the rest of the world does, because we get to force LMs to produce new pro.
+
+coding languages. So we ran into this problem where the coded LM produced out of the bat for BAML was absolute dog shit. And it's vibes that it's dog shit. Just to be very transparent, it's complete vibes that it's dog shit. Because if you go to the next slide,
+
+Like that's better, but it's vibes that it's better. And when we got stuck in this problem of it's the fact that's vibes, like how do you translate vibes into metrics? Like how do you make it deterministic? Yeah. Yeah.
+
+@dexhorthy (21:40.268)
+Yeah, because vibes I'm I'm needed for vibes. The whole point of vibes is that the L L can't do it. And so it's like, Okay, how do we turn this into something that's measurable so the L L can get its own feedback instead of having to call me every time and I just be like, This is this sucks, try again.
+
+@vaibcode (21:54.711)
+And now we're back to back pressure. So how do we inject back pressure when rewriting your code so it decides to write more maintainable systems? And that's I think what this is gonna start falling down into.
+
+avery (22:06.205)
+Yeah, i exactly. We you find you find metrics that correlate with your with like the taste that you want to impart on the code. so for us that was one of them is telling it to write more like functional style code. which as you can see it does definitely decrease these these metrics. Lower is better.
+
+Yeah. and then we even so we added these to the BAML compiler tool chain. you can try this right now in any BAML repo, you can just do BAML code quality and it'll give you like an overview. and you can also get a by function. There's like a JSON output for agents as well, I believe. but you can tell agents about it.
+
+This is like a line verbatim from our skill. Check code quality as you go. Also told it not to hill climb it. Maybe that works. I didn't actually look too far into that. But we have like had multiple, I I like posted this in our Slack the other day where the agent actually like unprompted talked about like the the code complexity. And I thought that was really cool.
+
+@dexhorthy (23:30.467)
+Nice.
+
+@vaibcode (23:36.502)
+Yeah, and I think the
+
+@dexhorthy (23:36.866)
+This is cool. Yeah, I think Golang had a good toolchain for this, but it was all like plugins. It was all like third party stuff. You kinda had to install Go Cyclo and all these things, and then there were so many of them that s someone built a Go toolchain plug in to manage all the other Go toolchain plugins and I am in general in like Go Vet and Go format were like the right like ideologically aligned thing of like, hey, your tool chain should be able to make your code good and just eliminate whole classes of problems like
+
+I don't like how this is indented and stuff like that. But yeah, the more we can put in the in the tool chain, the the absolute the absolute better. That's awesome.
+
+avery (24:14.257)
+Yeah, exactly. we
+
+@vaibcode (24:14.337)
+Yeah, and I think like you can go you should go do this anywhere in my opinion. Like you should go do this in any language. But I think the cool part that I notice is when you give an LM like LMs in my mind are basically the best reasoning machines that we've ever had available to ourselves as general purpose reasoning machines, other than people. and in that world, you kinda wanna give the reasoning machine as many tools as possible to make decisions on your behalf. Avery, do you have more slides after this?
+
+avery (24:42.873)
+no. I I can do the I can do a live demo of the thing. It takes like five minutes if we wanna do that in the background while we're talking. Yeah, give me a minute.
+
+@vaibcode (24:43.702)
+Okay, cool. I'm gonna show us
+
+@vaibcode (24:49.055)
+yeah, let it kick it off in the background really fast.
+
+@dexhorthy (24:51.83)
+Ooh, I kinda wanna run this on one of my tools. How do I get d w what do I is it like brew upgrade BAML or whatever?
+
+avery (24:57.431)
+Brew install BAML should just work. If it doesn't, I'll have to fix it.
+
+@vaibcode (24:59.053)
+Yeah. And then all you do is you pick your favorite you pick your favorite Rust code base and then you tell it, hey, migrate from Rust to BAML and watch your compile times go down. But more importantly, code quality will get s get better. But I wanna show something while Avery pulls up that live demo.
+
+@dexhorthy (25:00.27)
+Alright, I have a couple of
+
+avery (25:10.823)
+Yeah, actually there is
+
+avery (25:16.623)
+notably okay, I have it up. I don't know if we can share. I mean, I'll just show me starting it. I made like a this is the our current skill where I completely removed the guidelines and telling it to run BAML code quality. And then this is the full like current BAML skill with all the guidelines. and the project is cargo stow, which is like this thing that prevents us from using like it
+
+@vaibcode (25:20.662)
+yeah.
+
+@vaibcode (25:34.114)
+So yeah. And what's a project it's building?
+
+@dexhorthy (25:45.9)
+The dependency graph thing, right? It's a lot of math.
+
+avery (25:47.225)
+Yeah, it's I I wish I had one of the graphs to pull up. I didn't I didn't prepare that unfortunately. But it basically it depend it prevents us from organizing our crates and dependencies horribly. it's like a pre commit check.
+
+@vaibcode (25:50.336)
+Yeah.
+
+@vaibcode (26:00.438)
+Yeah, like in Rust, again it goes back to code it goes back to code organization. If you let agents go wild in code bases, they will just say, This package depends on this package and depends on this package and here's a new package because I just made one up. And how do we constrain that whole package naming system, the package dependency graph, what external dependencies we want to a agent or not install ever, because they're just like bad. Like in Rust, anyhow, please don't use anyhow. It makes the code really hard to follow. And a bunch of other scenarios like that.
+
+But while you do this, I'll show something. Wait, what can I share?
+
+avery (26:32.059)
+I can stop sharing and pull it up later if you
+
+@vaibcode (26:33.697)
+there go. I thought this stuff this kind of stuff was actually incredibly cool. when you start doing this, so I asked the L agent to actually like optimize my code. And I was like, hey, can you make it faster? And it did actually make it faster. But it independently decided without me even telling it that it's actually not even worth doing because the code base got way worse.
+
+@dexhorthy (26:55.436)
+this is awesome. Dude, the yeah the unilateral like make it more performant or make it simpler or make it completely bug proof and then you get all this scope creep from like, well, there's this one really weird edge case and let me go solve it and then like yeah, giving it tools to be able to be like, Okay, cool, yeah, no, it's not worth like you know, either ask the user is this is really matter or like yeah, 'cause the complexity cost is really high.
+
+@vaibcode (26:56.618)
+And like
+
+@vaibcode (27:05.56)
+Exactly.
+
+@vaibcode (27:18.112)
+Exactly. Cause now the user has to make a decision here. And you're right that I can go back and change my mind on this and say the complexity is worth the performance, like performance at all costs. But at some point in most projects you go off of vibes and you make a decision there on top of this. And I was just like and it actually gave me a summary at the end of like after it made the system faster, other than that system, it was like everything else the other metrics didn't change and everything else is way faster without really impacting any of the code maintainability.
+
+And I think this is the key thing that we really had the learning of is like if you're gonna go build a code base and you're gonna rewrite everything from scratch, you likely don't have a problem like what Jared had with Bun, which lives in the world in my mind, of hey, you can independently test Bun as an Oracle because it's a programming language in any stack and any backend that you have. So if you write in zig versus zig versus rust, you can literally just independently run both bun programs.
+
+And they'll both produce the same output. And if they don't, you likely have a bug barring multi-threading. But barring that, you likely have a bug.
+
+@dexhorthy (28:19.864)
+Dude, this is This is awesome. I wanna run this on parts of my TypeScript code base, but I'm also like, damn. I mean I can't because it's TypeScript. I mean I'm sure there's lots of TypeScript tools to do this too, but I'm just like, now I have to move to BAML to get the fast the fast quality reader.
+
+@vaibcode (28:26.443)
+You should. I mean, they have code quality on there.
+
+avery (28:32.477)
+Yeah. I mean
+
+avery (28:37.383)
+I mean like yeah, you can do this in Rust. Like there's there's a Mozilla thing to do it. It's just like we're trying to close the loop here with like you don't you don't have to install all these weird plugins like you said in Go, they have Go Cyclo and all this other stuff.
+
+@vaibcode (28:37.609)
+I I think it I Yeah, you
+
+@vaibcode (28:52.249)
+And I think when you think about like rewriting your whole code base, like how do you do this? How do you give yourself the f feedback every single time constantly? Like what let's say you made a refactor. I don't know how many times you guys have ever tried to use agents at refactor. How do you objectively know the refactor was better? That is really, really, really hard. And I think the yeah, exactly, vibes, right? It's pure vibes.
+
+@dexhorthy (29:11.298)
+Vibes.
+
+avery (29:13.715)
+Exactly.
+
+@dexhorthy (29:15.136)
+I remember I spent when I was writing Java I spent probably like four days over a weekend, and did a massive refactor and I put in the PR and the senior engineer was like really solid refactor and I like, Okay, that's how I know it's good.
+
+@vaibcode (29:31.554)
+So I have something I I had something weird I did just to see how far this could go. So I actually ported our entire compiler from BAML to Rust. sorry, from Rust to BAML. I'll talk about that in a second. w we'll talk
+
+@dexhorthy (29:41.432)
+I heard about this. This is the everyone I got in trouble for vague posting when I said founder I knew, you know, a hundred X t his compile time by by rewriting everything in a specific language.
+
+avery (29:46.867)
+Yeah.
+
+@vaibcode (29:46.944)
+No, no, well we'll talk about that in a bit.
+
+avery (29:54.843)
+A hundred X the compile time. That's it.
+
+@vaibcode (29:54.883)
+But I I'm gonna
+
+I don't have a skill in here.
+
+@dexhorthy (29:58.486)
+Or hundred hundred X the compile speed, I guess.
+
+avery (29:59.92)
+Yeah.
+
+@vaibcode (30:02.642)
+so I think one really interesting thing is like if you're gonna re-retro code base, part of the skill that I had was I literally told the agent to migrate everything file by file. And just migrate everything over file by file and don't don't change anything, and it actually did that. It actually worked surprisingly well. I s this is not my idea. I literally just read a lot of Jared's tweets about how he was doing the I was super jealous. I was like, how the fuck does Jared do with these massive PRs that are actually produce really good outcomes? And I just read a lot of it what he's been tweeting about and like
+
+Super thanks to him for like sharing a lot of the knowledge. If you haven't ready, like go read his tweets. There's they have like such deep insight about AGF engineering. But he said two rules that I thought were magic. One, do standard ports that are one to one whenever possible and do file don't change file architecture at all. But then two, the second thing he said is constantly be skimming the code while it's doing the refactor. And that was like the second insight that light lit something up. But what's really interesting is after I did this port, you I'll just run something in the background really fast.
+
+how can we improve this code base?
+
+@vaibcode (31:08.256)
+And I'll I'll do something here. And what's really fascinating
+
+@dexhorthy (31:10.518)
+I literally just pasted this in. I said use BAML code quality to improve the maintainability of this. And what did we go? Yeah, we went from yeah, the worst cognitive score dropped from seven to three and the to the the the worst ones are now zero, one and three.
+
+@vaibcode (31:16.152)
+That's funny.
+
+@vaibcode (31:27.169)
+Yeah, and I I think the the even more fascinating thing about this is actually how like OxLint and a whole bunch of these other linters in TypeScript. TypeScript, I think, is one of the best languages for this stuff today. And part of the reason is that ESLint allows you to build rules for TypeScript linting in TypeScript. So it's a it's an adaptable system. And when I think about code quality, like we just read Slop Code Bench, to be honest. Like big thanks to Gabe. it's freaking amazing. It's a really good thing. A lot of these metrics are just straight up ripped from that.
+
+@dexhorthy (31:36.653)
+Yeah.
+
+@vaibcode (31:54.615)
+and then we did a little bit more research on our own end to see actually what other stuff exists. thanks to Avery there. But then we learned something really fascinating, which is like, why don't you just give the L1 these metrics and watch what happens? And actually while this thing runs, I'll show something interesting. Cause again, how do you get away from vibes? It boils down to this. Let's see if I have this up. Can you see my screen still?
+
+@vaibcode (32:26.049)
+And what we found really interesting is not only did the code get better, but you could meaningfully see the difference of actually giving the agent the actual implementation of these. So it's literally a standard deviation of difference. So if you give the agent a certain skills or sorry.
+
+@dexhorthy (32:36.568)
+What do you mean?
+
+@dexhorthy (32:40.182)
+What what are we measuring? What's on the y axis here?
+
+@vaibcode (32:44.562)
+so this is just measuring cognitive complexity of the code base. And it turns out if you give the agent a tool that gets you code quality, it will make your code better according to that metric. Like it's a standard deviation of like giving it the giving it the code quality tool versus not giving it the code quality tool. And you can actually measure the difference of different skills. Yeah, sorry. Yes.
+
+@dexhorthy (32:55.916)
+I see.
+
+avery (33:00.647)
+Yeah, the y axis has no meaning.
+
+@dexhorthy (33:01.152)
+Okay. And GTFS looks like the hard one here. Whereas Conduit was able to do it without the CLI get pretty damn close.
+
+avery (33:11.569)
+Yeah, that's the thing. It's it it depends on like conduit is just like a blog post API thing. It's just like a very basic like HTP thing. GTF S is like transit, departure times and like bus routes and stuff. it's it's like pretty involved, or at least more involved. So you can see, yeah.
+
+@vaibcode (33:12.246)
+Yeah.
+
+@dexhorthy (33:26.561)
+Mm.
+
+@vaibcode (33:33.44)
+And and you can see over here, same with like cyclomatic complexity and other things. And I think this was the first moment when we really realized that's actually not vibes. Because you do this, but f you also look at the code of each of these samples and to see like, do you agree with this code called? Is this code actually better than that code? And just like what we did at the very beginning. So you you have vibes, but then you build an approximation of those vibes using metrics of some kind. And now you suddenly have vibe-based metrics, and you're not
+
+@dexhorthy (33:58.915)
+Yep.
+
+@vaibcode (34:01.908)
+None of this is gonna prove anything, just to be very clear. But what this does do in theory is it lets you go longer without having to read the code. You will have to read the code at some point. But how long can you go between having to read all the code is the key question. And the more you can rely on your infrastructure, the less you have to go read the individual code. And I think
+
+@dexhorthy (34:24.438)
+Same thing with like rather than having a model review the code for correctness, like run the test that we already wrote and maintain.
+
+@vaibcode (34:32.073)
+Exactly. Right. And I think what's what's really fascinating about this is like right over here. It actually found certain things. It's like, okay, we should probably clean up this code. And it and if we just look at this code, I think you'll you guys will see exactly what I'm trying to say. Look how ugly this code is. It has high cognitive complexity, it's five hundred and two lines of code. I'll just pull it up.
+
+@dexhorthy (34:52.182)
+Yeah, can we look at this file?
+
+@vaibcode (34:54.454)
+Here's this code. sorry, no syntax highlighting 'cause Zed.
+
+avery (35:01.373)
+We have tree sitter now, we should fix that. But
+
+@vaibcode (35:03.852)
+okay. Yeah. But let's just read this code like an LM would and we'll have an idea. And the first thing that you'll notice is like I have already have a giant get with a giant lambda nested inside of it. That sounds pretty bad. I have a giant if condition that does I don't know how many lines of work and it doesn't have an exit criteria, so it's just extra work that I definitively do.
+
+@dexhorthy (35:28.606)
+Av Avery, I told you I keep telling you you gotta stop letting Vi Vybob just like merge his vibe PRs into BAML, okay? I've we've talked about this.
+
+@vaibcode (35:34.434)
+Ha ha ha.
+
+avery (35:35.827)
+Unfortunately a lot of this code was probably just as bad in Rust.
+
+@dexhorthy (35:41.997)
+Ha ha ha.
+
+@vaibcode (35:42.341)
+It is. Yeah. This this system was told not to do any code quality improvements. It was literally told to migrate directly from Rust. And like maintain the and since BAMO has effectively the same syntax grammar as Rust, it except without the bar checker, it basically migrates over one for one. but you can start to see like kind of what's going on here. Like you have another pattern here that's probably like like this thing is probably what's it called? I don't know, it's probably a lambda or something that you use somewhere.
+
+@dexhorthy (35:50.061)
+Mm.
+
+@vaibcode (36:11.042)
+But you can just start to see it's like it's just complex in terms of what this code is doing. And it seems like all of this is actually still wrapped inside the giant lambda. So likely what can happen is we could probably just make this way simpler in many ways, and it might have ideas for how to go do that. It found another thing that looks also just as complex. it found suggestions for how it could do that. It was like, this is a union of 178 methods. Like, that's bad, you know? That's probably a bad thing to go do.
+
+@dexhorthy (36:34.403)
+Ha ha.
+
+avery (36:40.039)
+What? it's an error type. That's fine. That's fine.
+
+@vaibcode (36:42.016)
+Yeah, as a union w yeah.
+
+@dexhorthy (36:43.412)
+I mean I could see a flat union being nicer than like a hierarchy of errors. I I think I would prefer flat union here, but again this is this is the part where it's like if you just blindly send the model off to fix everything, you may actually get some things that are like too far in the wrong direction.
+
+@vaibcode (36:55.914)
+Exactly. Yeah. Yeah, exact and th the real context here is BAML doesn't have a concept called sealed unions. If we had sealed unions this would probably be way cleaner 'cause the match would be exhaustive, it'd cover a lot of sinner whatever. That's not the point here, but like
+
+avery (37:09.255)
+No no no th that match should be exhaustive. We don't have sealed interfaces.
+
+@vaibcode (37:13.355)
+sorry, sealed interface. So you this thing can just constantly be eluded. So it wouldn't feel as bad about these match statements. Because this is like an open it's an open set. Without going too deep of it. It found a bunch of dead code in here, which is just interesting to know. Because if you have this information you can find dead code very easily and you can find the complexity of it. and I think again I think the key part is that I could have an LM scan all of the code.
+
+@dexhorthy (37:28.502)
+Yeah.
+
+@vaibcode (37:41.772)
+But what does the tool what think about what tools you're building for your code base and when you add stuff in there? The benefit of having certain tools, it tells an LLM where to prioritize starting. Right? So when it goes into deciding where am I gonna go investigate, it really wants to spend some minimum amount of tokens to make good guesses. It can find the most complex piece of my code base and just start graph searching from there. And I think that's the mental model that we should all have when we rewrite our code base, which is what is the back pressure we can give our systems.
+
+So that when they want to do corrective behavior, they have the ability to go do that automatically.
+
+@dexhorthy (38:18.828)
+I like it.
+
+@vaibcode (38:21.848)
+Cool. Areas to experiment on? Two questions.
+
+avery (38:22.077)
+Yeah yeah, finished. give me a minute.
+
+@dexhorthy (38:22.774)
+Should we produce some questions?
+
+@dexhorthy (38:28.83)
+people we got in the chat today. How we doin'? Nice. Yeah I'm gonna go pull up the I gotta mute it because every time I pull up the Twitch stream I then get like two double double the yeah.
+
+@vaibcode (38:31.009)
+Like twenty people.
+
+@vaibcode (38:41.462)
+Yeah, exactly.
+
+@vaibcode (38:47.424)
+I think while we while everyone pulls that up. Do you have these two codebases side by side?
+
+avery (38:51.347)
+Can we see this? Yes. So
+
+@vaibcode (38:58.114)
+Whoa, why is your screen like that? That's a separate problem. Never mind. Go on.
+
+avery (39:00.701)
+Why is my screen like what?
+
+@dexhorthy (39:05.154)
+We do not tech shame our guests, Vibov.
+
+avery (39:05.265)
+the it's the notch. You can't see it but there's a camera right there. yeah, so I mean I have not looked at this at all, but yeah. See this the this if chain.
+
+@vaibcode (39:09.098)
+Yes, yes, I apologize.
+
+@vaibcode (39:21.058)
+I mean the first thing I'm noticing is yeah, that's flatter versus like a bunch of nesting and I'm while loop.
+
+@dexhorthy (39:27.265)
+Mm-hmm.
+
+avery (39:28.583)
+Yeah, the for reference the left one is the the one with the guidelines. To be honest, it is not as obvious in something like this that's more practical as the the it's really dramatic in like the purely algorithmic stuff like chess. but yeah we can see
+
+@vaibcode (39:45.858)
+Let's look at the execute function, see if it's actually better. Cause it should mirror one to one.
+
+@dexhorthy (39:50.168)
+So the one on the left is the is the one with the guidelines, right?
+
+avery (39:53.575)
+Yes, yes.
+
+avery (40:00.433)
+I believe it is better. It's using if let.
+
+@vaibcode (40:00.439)
+What and what's it
+
+avery (40:04.723)
+No.
+
+@vaibcode (40:04.791)
+Sure.
+
+avery (40:21.435)
+It uses classes more.
+
+@vaibcode (40:23.478)
+That's true, it does use classes more rather than free functions.
+
+@vaibcode (40:29.56)
+See, I think this is the part that's always fascinating, which is like how do you actually measure this long term? And I think that's where like the slop code bench metric comes into play. But I am curious, like I like
+
+avery (40:36.531)
+There's there's definitely some crazy nesting in here. One of the biggest things is that it it splits out the functions rather than making these gigantic functions. This is one huge function named graph.
+
+@vaibcode (40:40.618)
+Yeah, that just looks like
+
+@dexhorthy (40:41.046)
+Yeah, be
+
+@vaibcode (40:50.396)
+if you don't like anyhow, go use this error. You'll be much happier. And j if you use cargo still you can ban the system from using anyhow s Sivatic. And that's what we did.
+
+avery (40:52.019)
+Rather than like
+
+avery (41:01.373)
+Yeah. I need to merge a a version of this written in BAML actually. 'Cause the the one in the repo right now uses Rust. But yeah, like we're we're using an actual like graph node class rather than like I believe there is a class but it's like everything is a string
+
+@vaibcode (41:11.395)
+Class. What are we using in the other one?
+
+@vaibcode (41:19.48)
+see I think this is where it really goes into play. I think when you start looking so look at kind and the other one in node. Yeah, kind is an int. I think this is where it goes in. Because it realizes that like you can actually you can actually penalize things over here way more in the case of if it's an int versus a kind, because if you have an open set like a string or a kind, you will always have plus one uncaught branch.
+
+avery (41:30.012)
+Yeah.
+
+@vaibcode (41:50.122)
+And we should probably just add if we made for example, if we made code quality extendable where you could write your own linters on it on top of it, then what you really get is what you really get is some really nice behavior where you could build rules like whenever you have a match with an open arm at the ba bottom on an int type or a string type, penalize it heavily. And that is just a useful thing to go do. Be like, hey, don't let the model do this. And I think this is goes to the question that someone asked, which is like
+
+@dexhorthy (42:14.616)
+Save this one.
+
+@vaibcode (42:20.599)
+Do you enforce these caps as hard net as hard gates or keep them advisory? I think the magic here is actually not having these numbers be like gates. I think that's why code coverage, if you've ever seen code coverage in a real company, code coverage is kind of pointless if it's 100% in a real company. If you're ever in a real production code base with 100% code coverage, you have fucked up. Because it's not meant to proxy whether or not you actually have full testing coverage. It's meant to like, are you generally thinking about testing directionally?
+
+And like 60% code coverage could be perfectly correct. 40% could be perfectly correct for your code base, depending on what your code base is doing. And I think this is the same thing with these metrics. You probably need to come up with the right metrics for your code base. And these general ones might be gener generally applicable. But the more you can define the behaviors and the code base and semantics of your code base, the more likely you can steer the LLM to doing whatever behavior you want in your system.
+
+And that's funny, it has a kind order. It has a kind order, so it used that to sort. Can you click on that? I'm actually curious where they use that. And this is another thing, like telling an LM that hey, we actually have a sorting thing b yeah, it used that to sort. We could just like provide
+
+avery (43:17.757)
+Yeah.
+
+@dexhorthy (43:17.902)
+Yeah, that makes sense.
+
+avery (43:22.685)
+Yeah, there is
+
+Yeah.
+
+avery (43:33.671)
+There is some stuff where like for it to be reproducible on the tests it has to order it specifically. So like it's a little weird on that. Like practically we don't need that. I just needed that to make it reproducible for the for the demo. Yeah.
+
+@vaibcode (43:39.443)
+I see.
+
+@vaibcode (43:46.189)
+That's funny. For the unit testing? Yeah, that's cool. And I guess both of these codebases both pass the co both pass everything. How many lines of code is each code base?
+
+avery (43:54.013)
+yeah, everything like I take it for granted that everything passes. let me see. Can you see this window? Yeah. I don't know how many lines exactly let's see. Well this is this is the largest this is the largest function. I don't know how many lines total.
+
+@vaibcode (44:02.572)
+Yeah.
+
+@vaibcode (44:09.435)
+yeah, the biggest function like
+
+Yeah. So that's one super function y and you paid two extra minutes of work for it in favor of having basically half the average complexity of what you're doing.
+
+avery (44:23.547)
+I wouldn't even read into the time honestly. It's kinda inconsistent. It like it it varies. and it called BAMO code quality seven times. Versus zero, which I mean we didn't tell it about it, so yeah, but
+
+@vaibcode (44:28.301)
+really?
+
+@dexhorthy (44:30.829)
+Hmm.
+
+@vaibcode (44:38.378)
+Makes sense, yeah. It it doesn't auto discover tools if you don't tell it that. That that makes sense. That's cool. Really interesting.
+
+@dexhorthy (44:43.138)
+Now can I can I ask my model to hill climb in the opposite direction? Like, hey, use BAML code quality to make this code as horrible as possible. Like can we get it all in one main function?
+
+@vaibcode (44:48.65)
+Yeah.
+
+avery (44:50.267)
+Mm.
+
+@vaibcode (44:54.785)
+Okay.
+
+avery (44:57.373)
+Probably can.
+
+@vaibcode (44:59.564)
+Like we want the highest
+
+@dexhorthy (44:59.681)
+That's the that's the benchmark I wanna see. Which model writes the best slot?
+
+avery (45:04.765)
+Yeah. You can make in path. I I had to start using big int for in path because because in path would overflow out of a U sixty four.
+
+@dexhorthy (45:11.171)
+Ha ha.
+
+@vaibcode (45:17.106)
+there's a really good question by the Real Deal and I'm actually curious about both of your thoughts on this, which is why are we doing this why are we doing this circus? Well can't the model companies bake in good coding practices into the model?
+
+avery (45:28.755)
+Well they probably are. They th I feel like there's a pretty good chance that they're doing it using at least one of these metrics on some internal eval hill climb thing that they're doing. for programming languages that are not BAML because at least I don't think they're specifically training on BAML. so this is like a bigger problem for us.
+
+@vaibcode (45:51.297)
+What do you think, Dex?
+
+@dexhorthy (45:51.416)
+How
+
+How are we this spoiled already? We got models that can rebuild all of Redis in an afternoon. Like I they they can't redesign it from from from scratch, but like I would imagine that the mlabs are working pretty hard at a lot of different things on a lot of different dimensions that make these models valuable. obviously, yes, I would like to see them invest in reinforcement learning tasks that will teach the models to
+
+Do centralization and build good abstractions and refactor as they go. I believe these tasks are probably very hard to curate in a sort of generalizable way where you're not gonna overfit to specific ta like you need a lot of this data to teach the model to do this well, in a way that is not that is not you know, gonna steer it to be too specialized on one thing and ruin the experience for everything else.
+
+I imagine we'll see improvement here, but it does seem to be the dimension along which we are improving the slowest. Like we can do fable game slot and blender and all this cool stuff that demos really well and gets a lot of hype and raises money and gets us IPOs in this stuff. and the software engineering use case is like, well, software engineers can still like the the The fact that I need a, you know
+
+expensive, you know, two hundred K a year plus resource working on this stuff in order to make it actually work in a sustainable way is like it is a little bit of a signal of like, hey, yeah, most agents aren't mainstream because most people aren't that and so they're not able to like steer it and and keep it on track in the way that an engineer can, but I I don't know, I'm kinda rambling here. What do you do? Take say rescue me.
+
+@vaibcode (47:40.984)
+I think no, I think I agree with you. No, no Yeah, go ahead, agree.
+
+avery (47:43.345)
+No, no, I think that makes sense. Like people were saying Astra sucks at like writing actual maintainable code, but like like if you try to read at least the initial I've not used Astra, the new one, six point two. but people were saying like, you know, it's great if you don't read the code at all. Which
+
+@vaibcode (48:02.816)
+I think the metric just blows on to like I I think people g engineers have such a they take for granted how easy it is to produce good code. But if I asked an engineer like we j if you remember the slides that Avery first showed at the very beginning of this podcast where he's like, Here's good here's w code A and code B can you go back to those slides really fast, Avery? I want you guys to reframe your brain really fast for one quick question. And no we can't. it's on it's on that screen.
+
+avery (48:27.571)
+Can you guys see this?
+
+@vaibcode (48:32.244)
+And I want you to look at the bad code and imagine that I only showed you that in isolation. And while Avery pulls that up. It's very i i there you go. Yeah. there you go. Okay. And get you back to the slides.
+
+@dexhorthy (48:39.523)
+Gross.
+
+avery (48:39.731)
+Sorry, I'm struggling with these monitors here.
+
+avery (48:48.669)
+Sorry, tiling. Okay.
+
+@dexhorthy (48:51.968)
+Are you using Kit's new window manager?
+
+avery (48:54.769)
+I'm using some thing I installed like a year ago and forgot what it's called. And it is somehow state. I think it's your buy.
+
+@vaibcode (48:59.544)
+No no, go back go back to the earlier one really fast. Yeah.
+
+@dexhorthy (48:59.82)
+Is it you buy your aerospace?
+
+Yubai's dope. I love Yubai. I've been a Yubai user for eight years. Sorry, back to the code.
+
+@vaibcode (49:09.685)
+I was gonna say, like, imagine you looked at this code, no context, not asking for which one do you prefer for maintainability. Are you really gonna comment on this and make all the comments and make it go into this system? Probably not. Like that code looks fine. It doesn't look amazing, but it looks fine. And if you go back to the next slide and we look at this, like yes, if I think I am and I actually go shift my brain into code quality mode, it's a different part of my brain. I look at this and I'm like, yes, this is better.
+
+But it's not an instant snap my fingers.
+
+@dexhorthy (49:39.926)
+I do often I give myself the excuse a lot. Like we a year or two a year and a half ago, I got tired of the diff renderer library we were using, and so I was like, we're just gonna vibecode this. And you see a ton of like algorithmic code about like computing like matches and all this stuff, and I think especially when your brain sees like algorithm code of like, hey, there's just a bunch of math here, you're just like, Cool, that's probably what that code has to look like.
+
+@vaibcode (50:00.768)
+It just zones out.
+
+avery (50:05.139)
+Yeah.
+
+@vaibcode (50:05.398)
+Yeah. And like if you go back to the other side, like again, go back there. That's probably what a chess engine looks like. Yeah, there's some kings in there. There looks i eight looks like the right number over there. Like that's what my brain is scanning for. I'm not actually trying to be like, what is the answer here? And the same thing goes for writing. Why can't the model companies make good go ahead?
+
+@dexhorthy (50:20.878)
+I mean to be fair to be fair, I do look at this code and I was like, I have no idea what's going on. Like that my brain does say that is like this diagonal D zero not equals zero, D one not equal of like, excuse me. I have to like go read more of the code around it, whereas like the other one reads a little more like English. So if you're just gonna like obviously it's very easy to compare and say this one is better, but is like, yeah, if piece dot two yeah.
+
+avery (50:30.439)
+Yeah.
+
+@vaibcode (50:46.146)
+The key part is comparison. In the absence of comparison, you can't make that judgment call very clearly. Like you could you might be able to say I don't like this as much, but you don't know why. It's the same with writing. When you read AI Slop, we just saw that message at the top when we were like, hey, is that A is that Claude Slop? It has the it has sorry, Manglet or whatever your name is. I can't pronounce it. we were Dexter was like, Hey, that looks like Claude Slop and like I know that you yeah you were and Manglet like, That's not Claude Slop, they've been writing this thing.
+
+They actually rewrote that out themselves. And I think that's a key thing here. Like model companies can't just bake in good writing into the models either. Cause there's way more data on writing than there is on code. But code just happens to have back pressure. So I think the key part for any sort of quality metric is what competing metrics can you give the models so that they can leverage general intelligence to converge on a good outcome? Because there are infinite ways of writing the same code base.
+
+There's no one way to write it. There's no one best way to write it. There's infinite best ways to write the code base. And that's the tricky part here. So there's no optimization when all all roads lead to Rome.
+
+@dexhorthy (51:54.924)
+And if you're just doing validation from the outside, you you might end up with one of the solutions that is less maintainable and maintainability is really hard to measure until you find yourself three months later being like, shit, now I have to change this thing.
+
+@vaibcode (52:09.492)
+Yeah, and you may it may not matter for n minus six fifty-nine days. Like for the first fifty-nine days it literally doesn't matter that it's totally unmaintainable. And that's okay. It was worth it. Yeah. Literally it was
+
+avery (52:19.517)
+That happened with our type system. Our type checker.
+
+@dexhorthy (52:22.006)
+Ha ha ha ha ha ha.
+
+Amazing. Guys, this was super fun. Should we do a quick outro? Vibe, you want to do it?
+
+@vaibcode (52:29.814)
+Yes, let's do it really fast. I don't have these slides, but Avery, can pick a slide, de pick the jer pick the sli go g this one and then the one before.
+
+@dexhorthy (52:38.752)
+I would what if what if he just like mouses through the slides like one every two or three seconds and you just kinda summarize the presentation?
+
+@vaibcode (52:46.903)
+Yeah, I'll do that. What's up everyone? Today's what's up everyone? Today's episode episode is gonna be about rewriting your whole code base. A little scary, but we're gonna recommend how to do it, how you can build engineering systems around your system to go do this. Bun has done this amazing work where they literally rewrote all of it in Rust, then they add an AOT compiler and they merge multi million line PRs. So the key part that we try and decide is how do we go build basin build backed up metrics?
+
+avery (52:48.667)
+Okay.
+
+@vaibcode (53:15.96)
+Kinda like what Slop Code Bench does, like code quality, cyclomatic complexity. So we can go from code quality feeling like vibes to actual numbers. Because if it's numbers, we can pull the human out of the equation and have LMs go and leverage the numbers to make good decisions. We'll go and show some ways of how we do this over at BAML, where we make a new programming language, but also how general techniques that you could apply in your code bases to build these tools out. Let's get started.
+
+@dexhorthy (53:41.944)
+That was great. Ship it. Alright guys. this is super fun. Avery, thanks for putting this together. I'm excited to go rip some code quality metrics.
+
+@vaibcode (53:43.64)
+That was good. Alright, amigos, this was tons of fun.
+
+avery (53:44.787)
+Ship it, yeah.
+
+avery (53:49.159)
+Yeah, for sure.
+
+avery (53:53.031)
+Yeah. Thanks for having me on.
+

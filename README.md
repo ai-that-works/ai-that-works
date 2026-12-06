@@ -129,7 +129,7 @@ Meet the Speakers🧑‍💻​
         <div style="color: #666; font-size: 13px; margin-bottom: 4px;">2026-12-01</div>
         <div style="font-size: 16px; line-height: 1.3; margin-bottom: 6px;"><strong>#83</strong>: Agentic Backpressure at Scale</div>
         <div style="font-size: 13px; color: #666;">
-          <a href="./2026-12-01-agentic-backpressure-at-scale">code</a>
+          <a href="https://www.youtube.com/watch?v=pg9lbGDUZUs">watch</a> • <a href="./2026-12-01-agentic-backpressure-at-scale">code</a>
         </div>
       </div>
     </td><td><div style="padding: 8px 0; line-height: 1.5;">When swarms of coding agents are shipping more code than any human can read, how do you keep the codebase on track? Reviewing every diff stops being an option, so the answer has to be built into the system.
