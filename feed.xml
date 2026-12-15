@@ -16,8 +16,32 @@
       <link>https://github.com/ai-that-works/ai-that-works</link>
     </image>
     <atom:link href="https://github.com/ai-that-works/ai-that-works/raw/main/feed.xml" rel="self" type="application/rss+xml" />
-    <lastBuildDate>Sun, 06 Dec 2026 02:28:57 GMT</lastBuildDate>
+    <lastBuildDate>Tue, 15 Dec 2026 03:56:52 GMT</lastBuildDate>
     <ttl>1440</ttl>
+    <item>
+      <title><![CDATA[Property Testing and Formal Verification for UIs, with Oskar Wickstrom, creator of Bombadil]]></title>
+      <description><![CDATA[We've gone deep many times on back pressure and how to give great feedback to your agents. For UIs, though, things get a little trickier. Oskar Wickstrom from Antithesis will walk through designing the OSS project Bombadil, a formal verification / property testing system for UIs and front ends, an area which is widely regarded as impossible or impractical for formal verification.
+
+Meet the Speakers🧑‍💻​
+
+​​Meet Vaibhav Gupta, one of the creators of BAML and YC alum. He spent 10 years in AI performance optimization at places like Google, Microsoft, and D. E. Shaw. He loves diving deep and chatting about anything related to Gen AI and Computer Vision!
+
+​Meet Dex Horthy, founder at HumanLayer and coiner of the term Context Engineering. He spent 10+ years building devops tools at Replicated, Sprout Social and JPL. DevOps junkie turned AI Engineer.
+
+
+Watch: https://www.youtube.com/watch?v=u5QP7pgu1QY
+Code: https://github.com/ai-that-works/ai-that-works/tree/main/2026-12-08-property-testing-formal-verification-for-uis
+Event: https://luma.com/formal-verification-for-uis
+
+AI That Works - Weekly conversations about production-ready AI engineering with live coding and Q&A.]]></description>
+      <link>https://www.youtube.com/watch?v=u5QP7pgu1QY</link>
+      <guid isPermaLink="false">aitw-084</guid>
+      <pubDate>Tue, 08 Dec 2026 18:00:00 GMT</pubDate>
+      <category>Technology</category>
+      <category>Software Engineering</category>
+      <category>Artificial Intelligence</category>
+      <enclosure url="https://www.youtube.com/watch?v=u5QP7pgu1QY" type="video/youtube" />
+    </item>
     <item>
       <title><![CDATA[Agentic Backpressure at Scale]]></title>
       <description><![CDATA[When swarms of coding agents are shipping more code than any human can read, how do you keep the codebase on track? Reviewing every diff stops being an option, so the answer has to be built into the system.

@@ -1,0 +1,1164 @@
+@vaibcode (00:02.008)
+And we are back. Welcome back everyone to our weekly chat. I know it's an hour late today, but today's episode is a special one. We've got a special guest coming in.
+
+I am more than thrilled about this one. My name is Vybav. I'm one of the co-hosts over at AI Thatworks. We've today we're joined by Dexter as well, who's the other co-host over at Factory. and today's episode is going to be about formal verification, property-based testing, and a little company you all might have heard about that does some stuff on there as well. With us, we've got Oscar. Oscar, do you want to give a brief introduction?
+
+Oskar Wickström (00:36.704)
+thanks for for having me. Yeah. Yeah, my name is Oscar. I live in Sweden. I work remotely for this company called Antiphysis. And yeah, w I've been sort of down in the functional programming ditches during those years and then got into property based testing and and this sort of world of of making software a bit more correct. And
+
+Yeah, that's that sort of been the rabbit hole that I got stuck in, since then. So yeah.
+
+@dexhorthy (01:09.05)
+Ha ha.
+
+Amazing. And you're you've been say what?
+
+@vaibcode (01:11.841)
+We've got Dexter's I was gonna say we've got Dexter's we've got our new little official pseudo official, not yet locked in, but chalkboard behind us. What's the title for the episode today? Let's do the whiteboard thing.
+
+@dexhorthy (01:22.19)
+yeah. Yeah. Okay, cool. Should we do the whiteboard thing? So today, we're gonna talk about
+
+Oskar Wickström (01:26.838)
+It's old school.
+
+@dexhorthy (01:31.931)
+Formal verification.
+
+@vaibcode (01:36.172)
+Can't believe you type in all caps.
+
+@dexhorthy (01:39.268)
+It's way easier to
+
+@vaibcode (01:41.451)
+Yeah, I know. My handwriting's all.
+
+@dexhorthy (01:43.825)
+And we're gonna look at a cool project that I tried
+
+@vaibcode (01:49.762)
+Bombadill. Yeah.
+
+@dexhorthy (01:50.993)
+Bombadil. that I tried at some point. I all I will say is the first time I turned on Bombadil and like pointed at an app I was working on, my mind was blown. I was like, this is compl I mean, we've all probably used tools that like spin up a browser and use some sort of automation to click around and do stuff. and hopefully we'll get a little demo today and you'll see what I saw, which was something that felt completely different to anything I had ever used before in that space.
+
+Oskar Wickström (01:52.344)
+There we go.
+
+@vaibcode (02:21.411)
+But before we go into that, I'm gonna ask for a couple definitions from Oscar here and UDEX. Define formal verification, and then secondarily, define formal verification for UIs. Cause first formal verification is the term that probably a lot of people may have heard of sparsely, but let's make it a little bit more concrete. And then for UIs blew my mind when you first described that. I was like
+
+I didn't think that was possible to really bring formal verification to UIs and the ideas here are widely applicable.
+
+Oskar Wickström (02:52.546)
+Okay, so maybe I'm gonna start by like destroying the title of the show, but formal verification is slightly off, I would say, for this type of of of work that we're doing. So you just scratch that. Yeah, there we go. Now yeah, property based testing is is probably a more accurate term. some people used to and have recently is picked up the term lightweight for formal methods. but yeah, property based testing is
+
+@dexhorthy (03:03.025)
+I'm gonna call it property testing.
+
+Oskar Wickström (03:21.696)
+Is is accurate. so I would say like formal verification is about proving things correct. And testing is basically you can't use testing to prove that it's correct for all cases, unless you can like
+
+@dexhorthy (03:35.461)
+But you can prove that it has certain properties, right?
+
+Oskar Wickström (03:39.448)
+can sort of get s some some s confidence, right? Or I mean if you could enumerate all the inputs, then you could essentially prove it sort of brute force. And for some some problems that is possible because the the input space is like narrow enough to to just go through all the the inputs. But that's nor not normally the case.
+
+@dexhorthy (03:59.909)
+But in a in a UI in the UI the input space is infinite because you can move and click a mouse anywhere, you can type any character at any moment and the timing between those things is also relevant and yeah, okay.
+
+Oskar Wickström (04:11.798)
+Yeah, it becomes very chaotic and very big very quickly. So so so yeah, so so testing is like or or this sort of property based testing is a way of like exploring more of that space, but not necessarily all of it. Yeah. And then for UIs, yeah, for UIs that that's like property based testing is a pretty rich area that has been around for from what I know at least thirty years, a bit more. started out in
+
+@dexhorthy (04:26.203)
+Cool.
+
+Oskar Wickström (04:41.066)
+in sort of I I think there might be even more prior prior art on this but the most famous stuff comes from like early Haskell days in the early nineties I think. with the quick check work and and everything that came from that. But it's basically the idea that you don't write test cases as examples. Instead you write these general properties and then you have
+
+Testing framework generates the test cases for you, more or less.
+
+@vaibcode (05:12.579)
+So and then I think we have an escaladra here, so if one of you wants to share.
+
+I was gonna ask, I think there's a category of problems here, and we're gonna focus on one, which is property-based testing. But basically, there's a few types of testing systems as I understand it. One testing system is just write unit tests, and then you have integration tests, and then you have fuzzers, then you have property-based testing, which is not fuzzers, but also n and slightly different. And then we have on the very end of the spectrum, actual formal verification, if I understand.
+
+Is that the kind of the coverage area what you would say someone's in the space? Okay.
+
+Oskar Wickström (05:52.162)
+Yeah, let's let's start there. I I mean this is this is like I don't want to use use the term fuzzy, but you know, it's it's a it's a sort of a mess messy area and I've been like struggling to tease these things apart. So I I might give you my view on like what which is which and and how to slice this. I'm thinking it's sort of as like unit tests the term that I would use here is like example based tests.
+
+@vaibcode (06:01.27)
+Yeah.
+
+Oskar Wickström (06:21.848)
+But if you take example-based tests, that's like one way of encoding some expectation or like writing a test for it. But you can do that at different levels. You can have an example-based test, which is a unit test, like for a function or something, an operator or whatever. And then you could have an example-based test test which is at, let's say, integration level, or all the way up to end-to-end. So if you write like an end-to-end test, that might be example-based in the sense that you write a particular
+
+set of steps that supposed to be executed and then the assertion in the end.
+
+@dexhorthy (06:55.173)
+This is your given when then basically when these steps happen this should be the result. But it's really just an example of one of the possible inputs you could get.
+
+@vaibcode (06:56.888)
+I
+
+Oskar Wickström (07:06.412)
+Yeah, yeah, yeah, exactly. So so I mean the the sort of examples to properties is like one axis and then which level you apply that on in the code base, if you will, or what sort of abstraction level you work at, that feels to me like another axis. And
+
+@dexhorthy (07:23.825)
+Okay, so you have example here, you have property here, and then you have kind of like scope of like unit integration E to E. Okay, cool.
+
+Oskar Wickström (07:31.788)
+Yeah, yeah, yeah.
+
+Th this is how I think about it. And so you c you could th the the y axis is a bit trickier, like what what's in between? Is that even is that just a binary? y I would think of like yeah.
+
+@dexhorthy (07:50.673)
+Maybe up here you have like a table that feels a little more complete, but it's still just examples.
+
+Oskar Wickström (07:56.576)
+It is examples, exactly. But but you when you have a table, you might start to define that test a bit more generically over that those inputs in the the t tubles in the table, right? So definitely like data database tests or or table tests or whatever they call it could fit in there. yeah, and when I started thinking about this as two dimensions, you you can sort of see like, okay, what but what happens if you go to
+
+to end to end tests but make them properties like if you go to the far right corner or top top right corner right because normally like the end to end tests are example based and the unit tests could be property based tests but they're also normally example based but w could couldn't you have like end to end properties as you've written them. Yeah. and this is sort of where I got into the area that eventually became Bombadill.
+
+@dexhorthy (08:57.755)
+Cool.
+
+Oskar Wickström (08:57.868)
+So so yeah, this this is this is how I would describe this.
+
+@vaibcode (08:58.07)
+Okay.
+
+@vaibcode (09:02.902)
+And then what's hard about UI testing? I guess let's go into that. Or sorry, Dexter, you were asking a question too.
+
+@dexhorthy (09:02.948)
+And w what what would
+
+@dexhorthy (09:10.821)
+Happy to say what's hard. I I think there's three directions we could go right now, which is like we could we could look at Bombadil and and what it does just to give people a sense of like the the end skate and then work back from there and then yeah, I think either like what's hard about what's hard about UI testing or like how how how do you design a system that solves the I guess you would w t you would you would work back from like what's hard and then and then get into like yeah, what is what is previous UI testing systems? why do they suck so much?
+
+'Cause I think everyone agrees that they suck.
+
+Oskar Wickström (09:42.722)
+Yeah, yeah, yeah. I okay, so again my take on this and I I would be happy to hear yours as well if I I'm not like ironically not the biggest UI tester ever. Like I I've done my fair share, but I wouldn't say that I used to be an expert before I got into this stuff. but but yeah yeah, but but I did sort of there were things for Node.js back in the day and
+
+@dexhorthy (10:01.647)
+No, you're a you're a PL guy, right?
+
+Oskar Wickström (10:11.912)
+Web driver a little bit and and Cypress and stuff, but these days it's like mostly playwright, which is sort of the feels like the leader in this area. And
+
+@dexhorthy (10:23.131)
+The rare Microsoft W.
+
+Oskar Wickström (10:27.382)
+Yeah. And
+
+@dexhorthy (10:28.337)
+We got VS Code, we got playwright, we got kind of GitHub for like a couple of years and now it's I don't know.
+
+Oskar Wickström (10:36.748)
+But yeah, it's sort of the these tools that you've listed, they are conceptually near each other, like technically different, but they they use sort of the same th they they are on a similar spot on this. Yeah, you can do s similar things in a sense, even though Playwright and Cypress is better than old WebRiver Selenium, but
+
+@vaibcode (10:47.608)
+Yeah. They they produce similar kinds of guarantees. Yeah.
+
+@dexhorthy (10:57.093)
+But it's basically like selector based, like direct like browser integr like you're directly interacting you're like imperatively interacting with browser APIs, right?
+
+Oskar Wickström (11:06.828)
+Yeah. And I think that the main drawback or or sort of pain point in this is that they become more brittle because you tie yourself to as you do with all unit testing really, or example based testing I should say. I should follow my own distinction here. with with all example based testing, like it's very easy to get to a place where the test is very tied to the implementation of the thing you're testing. And it becomes hard to test
+
+@dexhorthy (11:26.203)
+Yeah.
+
+Oskar Wickström (11:36.59)
+or to change one without changing the other. And that is even more so with UI tests. And the other problem I find is that UIs are complicated for the reasons that they're like interactive and infinite in nature. Like you could have particular weird sequences of things going on in a UI that breaks it. And it's gonna be very hard to A come up with like all those interesting sequences on your own and then B
+
+write them and maintain those test cases, once you've come up with them, if you ever do. So those I think yeah.
+
+@vaibcode (12:12.407)
+Okay. So what's this so if if all existing UI frameworks basically require you be really brittle, and we've all heard the magic of AI UI frameworks, but to be honest, those also don't work magically amazing, most of us at least from my experience of trying them. what's the what's the what's the answer?
+
+Oskar Wickström (12:34.946)
+Yeah, I I think I haven't found an answer that is like, this replaces all the things. I I think there is still like a lot of value in these example based UR tests as well or or end to end tests. but they are
+
+@dexhorthy (12:52.059)
+Things like when I click this button, this thing appears.
+
+Oskar Wickström (12:56.578)
+Yeah, and I mean the thing that I think is valuable in those is expressing things that you want to be true. Like you really want to validate that if I do these steps I get through the checkout and the customer gets their stuff and we get our money and everyone is happy. Like that sort of happy happy path test has value and checks that, you know, sort of the baseline stuff in your business, whatever case it is, works. Then you have like
+
+a very large space of stuff that you haven't thought about that can be broken. And those things, this kind of example based testing is not good for, I find. And that's where PVT property based testing or fussing or things in this area start to to deliver a lot more. And yeah, y you you mentioned like AI based browser testing or A AI based testing maybe overall.
+
+I find that that can I haven't used so much of o of that in like in the UI testing space. I've seen seen some products but
+
+@dexhorthy (14:03.833)
+Yeah, there is there is this kind of new generation of this, which I I I think is important to highlight because it's it is explicitly what Bombadil is not, but is is like agentic browser testing, right? Where you your input your input is gonna be like is a prompt, like log into hacker news and click the first three posts and
+
+@vaibcode (14:10.744)
+It's a category.
+
+Oskar Wickström (14:17.122)
+Mm-hmm.
+
+@vaibcode (14:18.292)
+As basically built yeah.
+
+@dexhorthy (14:32.369)
+Tell me what they are. And you build like an agentic loop, right? Where you have, you know, you have your input in your context window, and then one of the tools is gonna be like, you know, load page, and the agent gets back like the the DOM, right? The actual like structure of the page. Maybe it's been filtered or whatever it is. but then it's going to like call a tool that is like action click selector, right?
+
+@vaibcode (14:54.272)
+@dexhorthy (15:01.113)
+And it's gonna go click a thing or enter enter text in a box or whatever it is, and then it's gonna get the, you know, new page state, and it's gonna do this over and over again in a loop, until it has like solved your thing and then it prints the agent final answer, right?
+
+@vaibcode (15:05.93)
+Exactly.
+
+Oskar Wickström (15:16.386)
+Yeah. Yeah. And it's sort of bro browser automation through the agent or or browser automation as a tool.
+
+@vaibcode (15:16.884)
+Exactly. And
+
+@vaibcode (15:22.784)
+Yeah, it's it's effectively and the thing I think that really falls short of this is this is basically the first same thing as the first one. It's not really that different in the first one, except you just don't write the code directly to like make it so it takes a little bit of the brittleness away. But I think it still doesn't at least right now based on our models are and like how web pages are driven, it doesn't still leave us with full confidence that they all work. I I that's kind of where I get stuck in this world where it's like the computer uses most most
+
+works like let's be honest I use it all the time for driving a lot of small things from like booking appointments to like buying flights and everything but it's not
+
+@dexhorthy (16:00.208)
+Yep.
+
+Oskar Wickström (16:05.133)
+Yeah.
+
+@vaibcode (16:05.293)
+it's not fully there yet in terms of like me testing my entire product on top of it. So what's the other solution? Go ahead.
+
+@dexhorthy (16:07.131)
+So
+
+@dexhorthy (16:11.023)
+Yeah, so I can can I but
+
+Oskar Wickström (16:11.032)
+But but this is like yeah, so so th this is like still a a a positive example of some use case rate.
+
+@vaibcode (16:18.858)
+Exactly. Yeah.
+
+@dexhorthy (16:20.667)
+So can I quickly I wanna do two quick little demos just just for the sake of the audience. I'm gonna share my whole screen. I had Claude write us a like the ch you know chapter one script. which is basically writing a playwright script that goes and does some deterministic action. And this one is going to like click the first three like hacker news posts and read them and like output them. it did that really fast, but but we can actually go
+
+@vaibcode (16:46.04)
+Nice.
+
+@dexhorthy (16:51.985)
+We actually go like read the code for this and you can see how like very much selector base it is. where is today's episode? okay, this is even I know, right? this is the this is the this is a Python script, but it's basically like go to this page for each of the links, click on it, wait for it loaded, click on this CSS selector. So like
+
+@vaibcode (17:02.07)
+It's been a while since you've pushed out some code.
+
+@vaibcode (17:10.999)
+Yeah, exactly.
+
+@dexhorthy (17:19.641)
+One of interesting things when you talk about brittleness is like if the if the app itself changes, the test has to like evolve with it. but then it can extract content from the posts and then like print them all out.
+
+@vaibcode (17:19.757)
+Yeah.
+
+Oskar Wickström (17:26.316)
+Mm, mhm.
+
+@vaibcode (17:26.455)
+Yes.
+
+Oskar Wickström (17:31.63)
+So d it it wrote this playwright script basically. This is some Python version of Playwright, I guess.
+
+@dexhorthy (17:37.007)
+Yes, I didn't even know that was a thing. Apparently Claude loves Python again.
+
+Oskar Wickström (17:41.802)
+And and there's like some variation on this where the the L L can also have a tool which is like browse page or whatever, open page, and then it has some follow up tools too.
+
+@vaibcode (17:50.464)
+Yeah, so the next level this is
+
+@dexhorthy (17:51.363)
+Right. So I can also do the same thing as I can say, like, you know,
+
+Oskar Wickström (17:56.704)
+Interactively do the same thing.
+
+@dexhorthy (17:59.513)
+Actually let's do
+
+@dexhorthy (18:04.229)
+Let's resume the session with Chrome. Do you have Chrome tools? Can you do the same thing in Chrome?
+
+@vaibcode (18:12.995)
+Yeah. And this will basically just drive this. And I think the key part that I think we're gonna get to is like while the agent part of it gets some of the brittleness away, like Oscar was saying, the problem with example based tests is they're only the things that you have thought of.
+
+And oftentimes the problem with UIs and massive state machines that most web applications are to some degree, is that users will do a lot more assuming you have a lot of users, they will do a lot more than what you have thought of and you will accidentally end up in a state where someone has bought things where they can't or they've transacted in a way that is bad. Exactly.
+
+@dexhorthy (18:45.283)
+Right. I'm letting this agent just go click around a browser where I'm locked into frickin' everything. and e yeah, exactly.
+
+Oskar Wickström (18:50.166)
+What can go wrong? Yeah, that's good. But yeah, so so maybe like you could put it as this. basically like couldn't you tell your agent to try to break things instead? Couldn't that be a way to to switch this around? Or why wouldn't that work?
+
+@vaibcode (18:51.692)
+Yeah.
+
+So
+
+@dexhorthy (19:05.967)
+Yeah. Hey, see if you can see if you can break hacker news, right? Okay. So now we're getting into property testing maybe a little bit, but I'll I'll I'll start with that that note of
+
+@vaibcode (19:16.598)
+Okay, so what's an example of property based testing? Let's start with examples and then we can go into a more definition and then we can go do it. And if it's useful, we can actually just demo and show what property based testing looks like in action. Which what are you guys thinking, Oscar or Dex?
+
+Oskar Wickström (19:33.114)
+Do you wanna sort of do property based testing in general first and then we can go into Bombardel and and UIs and stuff? Okay.
+
+@vaibcode (19:40.211)
+let's yeah, let's just qu show a quick example. Just to get people like gearing in the headspace in the right way. 'Cause it's a new thing for most people. I remember when I first saw it and when I first saw like how fuzzes work, it didn't make sense to me. Like how do you fuzz something when it can take anything of the CLI? like how does Netflix's Chaos Monkey kind of really work, for example, if you haven't heard of that before.
+
+Oskar Wickström (19:46.477)
+Yeah.
+
+Oskar Wickström (19:58.925)
+Mm-hmm.
+
+Oskar Wickström (20:04.268)
+Yeah, yeah, yeah. Okay, so if we we start with property based testing, fussing and property based testing are like closely related. So also also quite different. yeah, okay. so property based testing. most examples you would see when people introduce property based testing are pretty bad and hard to understand and I'm probably gonna fail as well. Everyone does. But I think one relatable example
+
+@vaibcode (20:12.492)
+But very different.
+
+Ha ha ha.
+
+@dexhorthy (20:31.153)
+Ha ha.
+
+Oskar Wickström (20:34.21)
+I would say is what is called a round trip property. And this is very, very common in PBT. And it sounds almost silly, but like normally in systems you have a bunch of like encoders and decoders. So you might serialize something to JSON or to binary formats, whatever you have, and then you need to deserialize again or like get it onto disk and get off disk or onto the network and off the network and so on. And these
+
+serialize and deserialize functions. They're like a pair and they should be there's some fancy mathematical term that I'm I'm probably forgetting, but they they should round trip in in more layman's terms. So if you take some input and serialize it, you get these this byte array or whatever you have. And then you deseriali deserialize that byte array and you should get the equivalent value back that you started with.
+
+@dexhorthy (21:29.807)
+And so you might describe like round trip.
+
+round trip and you might you might write an example based test that is like you know bytes equals serialize you know all right let's say foo equals new
+
+Oskar Wickström (21:42.094)
+Sierra Lyce yeah.
+
+@vaibcode (21:49.069)
+This is the most code I've ever seen dex type by hand. I don't e I don't even know what li Yeah, we did, we did. I know we did. You know what's crazy? I also have forgotten the syntax and I I'm like I forget the syntax now. I don't think about this anymore. Yeah, I know. I used to be able to run a compiler in my head for a lot of mistakes. Now it's just like it's just vibes. and just
+
+Oskar Wickström (21:52.375)
+Yeah.
+
+@dexhorthy (21:52.985)
+It's no, we used to write a lot of code on on this show, I'm just gonna say.
+
+Oskar Wickström (21:56.654)
+Back in the day.
+
+@dexhorthy (22:04.561)
+I'm switching l I'm like this is half go and half type script and we're missing quotes.
+
+@dexhorthy (22:13.295)
+Yeah. Yep. and then you would like, you know, a s expect here we'll do it c properly out dot to equal foo.
+
+Oskar Wickström (22:15.564)
+Yeah, yeah, yeah.
+
+@vaibcode (22:23.38)
+Equal shit. and then yeah.
+
+Oskar Wickström (22:27.222)
+Yeah, so exactly, yeah. And th this is sort of the example based test version of this.
+
+@dexhorthy (22:33.583)
+And then you would build a bunch of exem every time something broke, you would add a test case to okay, let's make sure that that special case nuzzer never breaks again, you know, like yeah, okay, cool.
+
+Oskar Wickström (22:42.348)
+Yeah, crash in production, go through the logs, try to find the input and it's like someone had like some Unicode character that we didn't yeah, nested JSON, whatever. Yeah, yeah, whatever. Yeah. And this happens and so instead of like hard coding foo there with new foo of bar, you would just accept any foo. So yeah, you've sort of
+
+@dexhorthy (22:49.499)
+Some put Unicode or yeah emojis in there and we didn't handle that. Yeah.
+
+Oskar Wickström (23:10.39)
+rewritten this in in that style. So like describe and you say like for any foo that is possible. I'm gonna serialize and deserialize it and check that this round trip holes. So this is a often called a round trip round trip property and it comes up all the time. And it seems like, is this it? Is this property based testing? Are we done? I mean kind of there there are
+
+@dexhorthy (23:34.833)
+So you basically give it a give it a constructor that it will then yeah, okay.
+
+Oskar Wickström (23:41.6)
+Okay, yeah. You're you're sort of getting into what's called generators now. And g generator is yeah.
+
+@vaibcode (23:46.274)
+Yeah, I'm just writing some code so people get an idea of what it looks like.
+
+Oskar Wickström (23:52.686)
+Okay. So yeah. So when you do property based testing, you also normally have to describe like how do I get the data then? Like if I it
+
+@dexhorthy (23:59.983)
+Right. What are all the val what is the space of valid inputs? And here it's like, okay, the inputs is anything that you called this discr dis like constructor with any and then this pbt.string tells it okay the input space is the the space of all strings.
+
+Oskar Wickström (24:14.39)
+Mm-hmm. Yeah. And you might constrain that and say, like, it's it's not all the strings, it's strings within these lengths or within this alphabet, whatever. could be something like that. So you could could have a property that accepts only valid strings for some some function that you want to run. And you might have a property which is like for all the invalid strings or for valid and invalid invalid strings and so on. So depends on the property, but
+
+@vaibcode (24:15.232)
+Exactly.
+
+@dexhorthy (24:40.347)
+Cool.
+
+Oskar Wickström (24:41.26)
+Normally you work with generators to to do this kind of stuff, yeah.
+
+@vaibcode (24:45.398)
+Yeah. And I've got a
+
+@dexhorthy (24:45.455)
+Yeah, okay, so you could do another one if you were gonna do something really dumb, you could say like min length. If you knew that you didn't support strings over two hundred and fifty characters, you would do serialize and then you would expect, you know, two throw.
+
+Oskar Wickström (24:58.306)
+This is like testing the
+
+@vaibcode (24:59.852)
+I just had chat generate a real I had chat generated an actual example as well right below.
+
+Oskar Wickström (25:05.378)
+I was thinking about the the Linux password thing that was a few weeks ago. Two hundred fifty five characters, random password. Yeah.
+
+@dexhorthy (25:14.826)
+the the SSH hole?
+
+@dexhorthy (25:19.641)
+Okay, so this is this is a more realistic advan thing, is like, hey, for any two balance values you wanna make sure that the w after the transfer is done, and if you have some weird floating point math happening here you might find out like, we should be using big ins for bank account balances or whatever.
+
+Oskar Wickström (25:34.851)
+Mm.
+
+@vaibcode (25:35.541)
+Exactly. So like this problem actually has a bug in it and actually found a solution. And I'll just screenshot this because it's gonna be actually better. Which is I am, yeah.
+
+@dexhorthy (25:44.197)
+You screenshot and drop it in.
+
+@vaibcode (25:48.579)
+So the idea of a property-based test is that as you run into these problems, and Oscar, correct our nobeness and our lack of ignorance and our ignorance if we have any, or not lack, our presence of thereof. But as you have this, the point of a property-based testing system is that it will generate a bunch of versions of balance, and once it has generated these scenarios, it should be able to find the minimum scenario, the smallest scenario for which a bug happens. And once you have asserted that the bug has happened, if the LM
+
+finds a bug in a bigger scenario or more edge case scenario, it'll try and make that smaller and smaller and smaller until it's the smallest reproduction. It's like the minimum repro that causes that bug. Is that correct?
+
+Oskar Wickström (26:31.532)
+Yeah. Yeah, this is a a common feature in in these property based testing frameworks that it it it just sort of does random stuff and and finds bugs for you. And then when it finds a bug it tries to make the inputs smaller for whatever smaller means for a data type. So it might be like
+
+@dexhorthy (26:48.013)
+Sho shorter strings, closer to zero, whatever it is. Yeah.
+
+Oskar Wickström (26:51.948)
+Yeah, exactly. And then try to do that as long as it like still fails and finds a a small one. So yeah, so like this could to people sound a bit academic, I guess. Like, I don't w do do I have properties? Like what what what should I have as a property for my little you know, SAS thingy that does some stuff with the database and and so on. Like it it
+
+@vaibcode (26:52.17)
+Exactly. Exactly.
+
+@dexhorthy (26:54.107)
+Cool.
+
+@dexhorthy (27:15.011)
+And this like jam a jam a bunch of unic random Unicode into my JSON serializer is is very much like the fuzzing flavor of this, right? It's just like just give it weird inputs and see if anything breaks. And I don't wanna have to write them all down or even tell an LM to write them all down. That can be done deterministically.
+
+Oskar Wickström (27:31.424)
+Yes. And and sort w we c we can maybe talk shortly about fussing. Fussing is sort of in one sense a special case of property based testing almost, where it's like the property is doesn't crash. Right. And you just give it random bytes. That's a property, right? And it it it does sound like a little bit like talking down on fussing, but it's it's not. It's it is a very useful property, because you can do for for
+
+@dexhorthy (27:48.305)
+Yeah. Okay.
+
+Oskar Wickström (28:00.95)
+a lot of tools the inputs is like a a file or something. And so so that is useful. And then you can also do stuff like add sanitizers and stuff to to those languages that normally use fussing. Another thing that they do is they also tweak this a bit by having sort of instrumentation in when they compile their code and then they can use code coverage to guide the fusser.
+
+And then they can say like if we apply these random bytes we get more code coverage and we should spend more energy there there and they use that set of of random bytes and like do small mutations and trying to basically like hill climb its way toward new code coverage.
+
+@vaibcode (28:47.127)
+One of the reasons I find fuzzing
+
+more than just a special case of property based testing because in if principally it is. Right? principally it is effectively the same thing. And every meaningful sense of the way. but the reason that I find it very special is like one, it's w way more general purpose. Like the property is applies to almost every program that wants it. Like do not crash for any input is a very general purpose property. And because it's so general purpose, so many people have invested a lot of time in making like you were saying, these specialized tools.
+
+Oskar Wickström (28:58.254)
+Yeah, yeah.
+
+@vaibcode (29:20.266)
+that make fuzzing particularly amazing to be able to guarantee about your service. And I think that is the magic of fuzzing. Exact Yeah. Exactly.
+
+Oskar Wickström (29:25.666)
+Yeah, yeah, th this they've like squeezed out so much from this kind of stupid property of doesn't crash. Yeah. It's true. But but it also like it's a fascinating property because you you could sort of coming coming at this from the PPT angle and and asking like, hey, my my SAS thing with the some data shuffling and and database stuff, how what properties are there? It's like maybe you have a
+
+@dexhorthy (29:33.616)
+Ha ha.
+
+Oskar Wickström (29:55.102)
+doesn't crash property in it. And maybe it's not random bytes in, but it's like random values, whatever, in in a sort of a naive sense. And if you can make it crash, then that might be a good thing to to fix. So it it might not be that you can check that if a user does A B C then they get through the checkout and they can buy my products. It's not that kind of test case, but it can still be very valuable. And
+
+I find that a lot of the P P T culture, if you will, has has been like focused on very neat, nice properties which tend to the academic and maybe not be so applicable.
+
+@dexhorthy (30:37.957)
+Right, sort of these sort of these like I'm running a I'm running a database and I wanna make sure that like this deadlock scenario doesn't happen, but it's very mathematical in how you're making these assertions.
+
+@vaibcode (30:41.002)
+I think that's gonna transition us.
+
+@vaibcode (30:52.225)
+I think that's gonna take us exactly to the next part of this. So we spent about half this time really conjuring up this background on testing, property-based testing, fuzzing, where this all fits into play. Let's talk about UIs now.
+
+Oskar Wickström (30:52.333)
+Yeah.
+
+Oskar Wickström (31:06.422)
+Okay, let's finally get into it. Yeah.
+
+@vaibcode (31:06.571)
+I think that is 'cause all y 'cause all of this stuff is really good. It's really important background because we can't really talk about why UIs have very particularly niche challenges. So before we talk about UIs like do either of you want to show us exactly how we're gonna talk about? I think a tangible demo would be amazing if we have one running. But if we don't, we can just talk about it.
+
+@dexhorthy (31:08.474)
+Ha ha.
+
+Oskar Wickström (31:25.214)
+Yeah, yeah. Dex, do you have anything? Because I'm I could maybe squeeze someone out, but yeah.
+
+@dexhorthy (31:29.935)
+I mean I can prompt I can prompt I can prompt Claude and you can we can just we can just mob prompt this one.
+
+@vaibcode (31:35.66)
+Yeah, let's just sho let's just sh let's just show it Bombado really fast. I think it'd be interesting.
+
+Oskar Wickström (31:40.182)
+I'm on NixOS, so I don't wanna try to screen share at all.
+
+@dexhorthy (31:40.369)
+Use it to test to screen share, yeah. Of course you are.
+
+@vaibcode (31:47.699)
+that was your first mistake.
+
+@dexhorthy (31:48.301)
+Okay, so we've done we've done the agenc browsing, we've done the static script, in this case written by an agent, but doesn't actually require UI. And
+
+Now we are searching the docks. Yeah.
+
+@vaibcode (32:01.854)
+And okay, while we run this while we run this cloud prompt in the background, give us a TLDR. Like what are we what should we expect to see when we use Bombadil in some meaningful way? So like we have a UI product for a cloud platform.
+
+Oskar Wickström (32:14.99)
+Mm-hmm.
+
+@vaibcode (32:16.963)
+But one of the ways that we've been we've been struggling I've struggled a lot with UI testing on our team and like we've actually decided to say screw it. We just guarantee that everything in our UI is accessible via API that is also available on our C L I and that's how we enforce testing. So there's not a single route. Go for it, yeah, tell it. Cloud dot boundaryml dot com.
+
+Oskar Wickström (32:32.396)
+Mm.
+
+@dexhorthy (32:32.665)
+Okay, I'm gonna tell it to actually break your website instead.
+
+Oskar Wickström (32:35.885)
+Mm-hmm.
+
+@dexhorthy (32:37.841)
+But we can go quickly look at the script it started writing, which was you know, extract okay, so we have a a function that we provide to extract the state from the page.
+
+Oskar Wickström (32:39.191)
+Okay, so
+
+@dexhorthy (32:52.881)
+We love Chrome. Use Chrome. Alright, relax. So it's now like clicking around, it's clicking the Discord invite. It's going and like just like trying to do everything it can on the website. It's like this was the thing I was talking about, like this is the craziest thing I've seen in browser testing since I've been writing Selenium scripts since twenty fourteen. For twelve years. And when I opened this up I was like, wait, this is this is completely different than any it really likes clicking the Discord button.
+
+Oskar Wickström (32:56.718)
+See if this works on macOS.
+
+@vaibcode (32:59.71)
+yeah.
+
+@vaibcode (33:07.531)
+It's gonna be w
+
+Oskar Wickström (33:23.018)
+Yeah, that is very
+
+@vaibcode (33:23.52)
+I think it's in a wild true loop. You should tell it, you're in a wild true loop.
+
+@dexhorthy (33:24.525)
+Ha ha ha.
+
+Oskar Wickström (33:28.334)
+So yeah, yeah, th this is a good example.
+
+@dexhorthy (33:28.625)
+Well it is clicking more thing. No, we are seeing new stuff, but it yeah, it's exploring the site and just like trying to break it.
+
+@vaibcode (33:32.246)
+Ha ha ha.
+
+Oskar Wickström (33:34.914)
+gets onto the Discord a lot. Yeah. So this is this is a good way to to show what's going on. Like so Bombardel is kinda stupid and what it does is let's let's talk about like the loop that is going through. It is definitely like a yeah.
+
+@vaibcode (33:35.352)
+Ha
+
+@dexhorthy (33:37.606)
+Ha ha.
+
+@dexhorthy (33:48.281)
+Yeah, let's go back to the whiteboard.
+
+@vaibcode (33:50.86)
+Yeah. Oscar, do you want to draw in there and drive? And I guess you can screen share. We'll screen share, but yeah, we'll click on you and follow.
+
+Oskar Wickström (33:53.07)
+See if I I can where are we in there?
+
+@dexhorthy (33:57.541)
+Yeah, yeah. I'll zoom out and then wherever you start drawing I will zoom back in.
+
+@vaibcode (34:01.92)
+If you click on his name up there, it'll just follow him.
+
+Oskar Wickström (34:01.984)
+Okay, let's see. I have to disable my Vimeum this is not gonna work. okay, okay, join his guest. Let's see. and I can draw. Do you see this? Yeah. Alright, so okay, maybe not a box, but okay. Loop is like one get current state.
+
+@dexhorthy (34:08.933)
+Ha yes.
+
+Oskar Wickström (34:30.67)
+Or like read read is better, maybe. read current state to evaluate properties.
+
+Violations three is let's see decide and perform next action then wait for next state loop. This is basically like what's going on. So Pomodle will extract the current state from the page and it it does some fancy stuff to like do this as like an atomic view of the
+
+page and then it evaluates all these properties that you care about. This is the property-based testing part of it. based on the current state, it also decides what to do next, like what actions are available. And
+
+@vaibcode (35:24.939)
+Okay, so
+
+@dexhorthy (35:25.103)
+And when you say decide, that's like deterministic code, right? There's no L L here yet, right?
+
+Oskar Wickström (35:30.55)
+No LLMs, no. And the decide part is analogous to generators in PPT. It's basically saying given this particular state, yeah, sorry, go ahead.
+
+@vaibcode (35:42.039)
+I'm gonna ask a very silly question as someone very ignorant about PBT in especially in UIs. So firstly, when you say read my current state and evaluate properties, let's take a real website and like define what that means. So can I can I can I just pull up a website and like we can just talk about it? just so we can like get an idea. 'Cause I think the part about it that often gets very fuzzy for me whenever I go into these new frameworks is making it really
+
+Oskar Wickström (36:02.862)
+Uh-huh.
+
+@dexhorthy (36:03.237)
+Yeah, I'll stop sharing.
+
+@vaibcode (36:11.982)
+Really tangible. So, like, let's say I pull this up. What what would you say is state? What would you say? Like, how would I define state here? So, for context, this is like we're looking at a dashboard page. It's like a dashboard preview page. And I might have multiple dashboards here. I might want to know what versions they are. I might want to know when they're updated. I might want to know like who the author is, and I might want to know if I can make a new dashboard or something along those lines. I might want to know what org I'm in. I might want to know.
+
+what project I'm in, I wan wanna know if it's production or development or whatever else on there. So that's just me giving you context, but now formalize it with the same terms that you were using just now.
+
+Oskar Wickström (36:47.544)
+Yeah.
+
+Oskar Wickström (36:53.368)
+Hmm, yeah. so first off, like Bombadil has what's called a specification. A specification is a TypeScript module and that defines what is called extractors. So Tex mentioned one just before, and extractors are these things, functions that read state from the page. And Bombadil has like built-in extractors for reading a bunch of state from your page.
+
+@vaibcode (37:02.209)
+Okay.
+
+Oskar Wickström (37:22.506)
+And you can also define your custom ones. So the built-in ones are stuff like which things can I click on right now? For instance, like what are all the links and all the buttons? Also, like what are all the scrollable surfaces? which there are other things in the state that aren't DOM related. So stuff like which errors, yeah, errors in the console, yeah, there's a bunch of things.
+
+@vaibcode (37:26.208)
+Perfect.
+
+@dexhorthy (37:30.8)
+Okay.
+
+@vaibcode (37:33.612)
+Perfect.
+
+@dexhorthy (37:50.287)
+What network requests are in flight, like yeah.
+
+Oskar Wickström (37:53.997)
+Yeah, we we don't expose that yet, but I've been thinking about it, so we we might add add those as well.
+
+@vaibcode (37:56.898)
+Okay. So as a general
+
+@dexhorthy (37:57.265)
+Okay. Yeah, because if you could have it just kill requests in flight, you could test things like, okay, if this dies, does the page handle it gracefully?
+
+Oskar Wickström (38:05.866)
+Yeah, and people have asked for like can I write properties for like which headers should be in all requests and stuff like that. So yeah, definitely.
+
+@vaibcode (38:10.774)
+Exactly.
+
+@dexhorthy (38:11.589)
+Yeah. Cool.
+
+@vaibcode (38:11.959)
+So if I look at this, the way I think about this is it's almost the same thing as Selenium or Playwright, where I kind of extract data. It should I think of extractors as exactly the same code as that code, but just formalized as only a way of instead of writing that sometimes in my code, this is the one part that it defines that says take a function, take the DOM, and some context like the console log and everything else, and you can pull out one data structure that defines everything I need from that page.
+
+Oskar Wickström (38:40.396)
+Yes. that it that is true. So so like it's sort of ad hoc in most of these other UI frameworks. And in this case it's very explicit, like extractors is one thing, and then properties is another thing. And there are some reasons for this. It's it seems like tedious and and annoying that it's it's so formalized. but it does give us some performance benefits that we can talk about later. But performance is very important in this style of testing.
+
+@vaibcode (38:41.514)
+Okay, perfect.
+
+Oskar Wickström (39:10.43)
+we we can dig into more of that later on. Anyway, you could also like in your d yeah, we we can go on, but I I just want to mention like in your dashboard thing, you could extract state which is like higher level. So you could you could have an extractor that returns like the list of the things in that dashboard or what whatever it might be. But
+
+@vaibcode (39:13.792)
+Okay s so now let's talk about
+
+@vaibcode (39:31.512)
+So like even after I click on it? Like I pull out data from here, you're saying?
+
+@dexhorthy (39:32.451)
+I see
+
+Well so it's like if I if I wanna take the the raw data on the page and maybe condense it into, you know, like one of these charts if I wanna just turn it into an array of integers or something.
+
+Oskar Wickström (39:46.146)
+Yeah, yeah. But but the more you do that, the then you also get sort of the problem of brittleness that you had back in playwright. Do you get
+
+@vaibcode (39:46.772)
+I could just go do that. Okay.
+
+@dexhorthy (39:53.244)
+Yeah. You're now coupled to having to pull stuff out of the DOM and then do stuff with it by some selector or whatever.
+
+@vaibcode (39:55.563)
+Exactly.
+
+Oskar Wickström (39:59.138)
+Yeah. So what we try to do in Bombadil is like provide most of that for you for the sort of simple baseline properties and extractors. So it is the case that you can run Bombadil without a spec and it just uses all the defaults for you. And that spec has a bunch of like doesn't crash type of properties. So for instance, like doesn't end up on HTP four hundred and five hundreds
+
+That are normally errors. It doesn't have like JavaScript exceptions thrown around that you don't catch, console errors, stuff like this. but then you want to extend it, then you might need to couple a little bit to the the DOM anyway. But yeah. Okay, so let's let's move on. step two is yeah, okay.
+
+@vaibcode (40:44.226)
+And then
+
+Step two makes total sense, which is like evaluat what's evalu well, maybe it's not. Maybe maybe evaluating properties is more complicated than just collecting the data and extracting it. Okay.
+
+Oskar Wickström (40:54.69)
+This could be like a separate podcast. yeah, but okay, so so Bombadil has properties and properties normally most properties are what's what's called safety properties. Or in in thr regular speak it's invariance. It's basically some condition that always has to hold. but the property language in Bombadil is a bit richer. it uses something called temporal logic.
+
+So you can also say stuff like, if this is true now, then in the next day that should be true. Or if this is true now, then eventually something should happen with it in some time bound. And yeah.
+
+@vaibcode (41:35.554)
+Dex, can we get a screenshot of some of the properties that perhaps were evaluations were if the agent wrote any, I put it in here? Just to make that again a little bit more concrete, because I get the gist of what is what it said. It's like if I entered the right password and username now, the next state should allow me to log in. Is that the kind of evaluation? Like I should be logged in next.
+
+@dexhorthy (41:53.16)
+Yes.
+
+Oskar Wickström (41:54.36)
+Could be something like that. might not be that you are logged in because it might have done something else weird, but I I can give you a concrete example maybe. yeah, in in
+
+@dexhorthy (41:57.566)
+Sorry, let me yeah let me
+
+@vaibcode (42:05.398)
+Yeah, that'd be helpful.
+
+@dexhorthy (42:06.932)
+So this is this is no broken images, is this is the page every page has a title, it has no no okay. What is junk text? so we actually created this custom extractor that looks for the object object string or like the like random JavaScript things that sometimes leak into your website.
+
+@vaibcode (42:22.1)
+Object yeah. Un exactly.
+
+Oskar Wickström (42:27.0)
+PHP variable syntax. Yeah. That kind of stuff. Yeah, no. So so these are all invariants, right? Like they use the always operator and that's an invariant. So okay, concrete example. If you have a button and you click the button, there's a spinner shown while it's loading some data, maybe or doing some operation. And then that should resolve eventually into some successful state, some update, whatever.
+
+@dexhorthy (42:29.17)
+Yeah. Okay.
+
+@vaibcode (42:29.389)
+Yeah.
+
+@vaibcode (42:47.82)
+Got it.
+
+Oskar Wickström (42:54.27)
+Or some controlled error where you say something to the user like, the operation failed, whatever, retry.
+
+@vaibcode (43:00.738)
+So it's almost like I could draw a state graph that says, so in this case, what I have to do is I'd have to define my properties such that I'm tracking the clickness of that button, I'm tracking the current status of what that spinner bar has, and I need to be able to extract that data out of it. And then I could say the state transition graph says after clicking the button, I should see either the spinner or it resolved. And after it's if it's currently at spin, the next state should either be still spinning or have resolved in some way or another. And then I could also state something else like if it should not.
+
+Oskar Wickström (43:28.141)
+Yeah, yeah.
+
+Oskar Wickström (43:34.326)
+Yeah, okay. So the property language this temporal logic that you use in Bombadil, it's another way of trying to describe those sort of constraints of the state machine, if you will. it it's basically like a an a a more relatable thing might be regixes, regular expressions. So if you have a regex you can like
+
+@vaibcode (43:46.369)
+Okay.
+
+@dexhorthy (43:57.074)
+Okay, so you have this always now click button dot current so if we have clicked a button, that implies that eventually something is something is true. And loading means one of these classes is on it, which is just some vibe coded thing, but like it's just guessing a bunch of classes that might indicate loading.
+
+Oskar Wickström (44:08.107)
+Mm-hmm. Within some
+
+Oskar Wickström (44:17.196)
+Yes. Yeah. Exactly. So the this th the last definition you have there, button clicks clicks shows loading. Yeah, that is sort of a temporal property that says if if this holds now then i or rather it is always the case that if something holds then that implies yeah, then that should eventually do.
+
+@dexhorthy (44:34.994)
+When yeah. Then this thing means that eventually this should be true. Okay, within within one second. this is cool. Okay.
+
+@vaibcode (44:43.628)
+Yeah. Cool. Does
+
+Oskar Wickström (44:44.706)
+Yeah, so you can do that that that kind of thing. And okay, but but that is sort of evaluate properties. There's machinery for for doing that and giving you like nice they're called violations of the properties. So if you find a bug or something that's wrong, you will get like a nice error message and you will get this inspect you can use this in inspect command to to look at what happened.
+
+@vaibcode (45:10.519)
+tell me tell me what violation you found on our marketing site.
+
+@dexhorthy (45:15.469)
+this is cool. Well, it's when you click okay, cool. So like if you click this link, there's no spanner.
+
+Oskar Wickström (45:22.358)
+If you go to the end, like you have this timeline in the bottom with the lines and stuff, you can just drag to the end. You see the red mark.
+
+@dexhorthy (45:26.131)
+Yeah.
+
+@vaibcode (45:29.366)
+And this is Bombadill the bottom by the way, if in case people this whole app is Bombadole, just in case. The local host. Yeah.
+
+@dexhorthy (45:32.936)
+Yeah, this whole page is served on is the like inspect server from Vomida. Yeah.
+
+Oskar Wickström (45:37.696)
+Mm-hmm. So there's something
+
+@dexhorthy (45:40.658)
+This says yeah button violations, button click shows loading.
+
+Oskar Wickström (45:44.822)
+that's cool. So what you can do
+
+@vaibcode (45:46.167)
+what is this? That's cool.
+
+@dexhorthy (45:47.686)
+So it it clicked copy prompt somewhere and the copy prompt button didn't show a loader, it just showed copied.
+
+@vaibcode (45:55.608)
+Too fast. Okay.
+
+Oskar Wickström (45:57.454)
+So what you can do like while we continue, can you ask Claude to to shrink this down?
+
+@dexhorthy (45:57.949)
+Yeah, this
+
+@dexhorthy (46:04.98)
+Shrink what?
+
+Oskar Wickström (46:06.274)
+So so Bombardil has a shrink command.
+
+@vaibcode (46:10.614)
+Yeah, I can use It'll figure it out.
+
+Oskar Wickström (46:10.894)
+See if it works out.
+
+@dexhorthy (46:12.468)
+Do we want to give it this one? Like specifically or? Okay, cool.
+
+Oskar Wickström (46:14.508)
+No, it just it it it'll figure it out.
+
+I hope so. okay. so that yeah, that is properties and violations. Cool. from each like state that is extracted, it decides on what to do next. And that is where it it basically like takes a bunch of action generators and runs them against the current state. There's a like you should pr maybe run headless because this is like very annoying with all the windows.
+
+@dexhorthy (46:48.538)
+I think it's cool. I like watching it run around and try to break shit.
+
+Oskar Wickström (46:50.254)
+Okay. It it is a lot slower when you use real windows, but doesn't matter. Okay. So this yeah, the action generators, they they sort of functions over the current state and producing one or more actions. And then it just randomly picks one of those. This is
+
+@dexhorthy (46:56.372)
+Okay, okay.
+
+@dexhorthy (47:08.66)
+Alright, I'm gonna just Alright, I'm gonna I'm gonna switch to to headless.
+
+Oskar Wickström (47:15.36)
+If you can. Yeah.
+
+@vaibcode (47:15.552)
+It's entering headless, yeah.
+
+Oskar Wickström (47:22.894)
+Especially with the welcome screens, we should try to disable those.
+
+@dexhorthy (47:27.32)
+it was also yeah, it's like my whatever playwright chromium is being run is ver is different from the normal. I had to wire it up to a specific Chrome for something I was doing with C D P but
+
+@vaibcode (47:34.624)
+Yeah.
+
+@vaibcode (47:38.326)
+While this does this, I I have a question. how do you do decide next? Because you're not using an LLM. And I think that's probably the most interesting thing to so many people, which is like, okay, so you found how do you decide what action to perform next?
+
+Oskar Wickström (47:40.098)
+Mm. Yeah.
+
+@dexhorthy (47:41.001)
+Yeah.
+
+Oskar Wickström (47:51.992)
+Hmm. Okay, so in sort of stock Bombidal, if you don't don't do anything special, it runs like all the action generators over this current state, and they produce actions, and then Bombidl just picks one at random. The next yeah.
+
+@dexhorthy (48:07.07)
+So there's actually generate actions happen during that.
+
+Oskar Wickström (48:10.87)
+It's it's like at step three, basically.
+
+@vaibcode (48:14.872)
+It's like decide and perform next action. It's like actually like generate all the possible things that you could do. And that's basically selecting all the things on the page you could click on, do anything you want there and just like and the idea is if it random walks enough, it will have sampled enough of the world to have kind of traversed it sufficiently.
+
+Oskar Wickström (48:30.722)
+Yes. Which is kind of true. Let's get back to that later. if we have time. but but like random is surprisingly effective. Yeah, it is. And what you can do it that is not quite true. It's a bit c more complicated. So these generators they can have weights also.
+
+@vaibcode (48:34.445)
+Yeah.
+
+@vaibcode (48:40.088)
+Effective. Yeah.
+
+Oskar Wickström (48:59.596)
+So you can say stuff like it should be ten times more likely to fill out the form, do something interesting than clicking the home button or trying to go to Discord or whatever. So it doesn't know like the default action generators don't know that the Discord link is particularly uninteresting. So you might like tweak that a little bit in your spec and say like, maybe let's not go to Discord as often as everything else.
+
+@vaibcode (49:20.472)
+Mm.
+
+@vaibcode (49:26.454)
+Well a more general way to frame this is like you might prefer links that are internally on the same domain rather than links that are external to external domains. That might be a really general rule that you might want to have for most systems.
+
+Oskar Wickström (49:37.912)
+Yeah. And and you can do you can do some some sort of URL boundaries and then try to and yeah, but also also like yeah, whatever. Let's go ahead.
+
+@vaibcode (49:43.328)
+J
+
+Exac waiting. Yeah, exactly. Can I ask another s can I ask another silly question? Imagine imagine I'm someone I'm really interested in this and I I I either want to use this or build my own version of this. How do I not get stuck in the loop of the agent constantly filling out the same three entries in the same form and actually not hitting the submit button? Right? 'Cause that's the that's an easy problem that can occur.
+
+Oskar Wickström (50:09.154)
+Yeah. This has been
+
+This has been sort of the the main problem of this entire sort of solution t to to testing it. Like the Bombadil and and PriorArt, th this is w one of the problems that come up. And the fussers and their coverage guidance approach have sort of gotten them past such things. Like they can sort of online learn what to do and what not to do because you get some reward by
+
+filling out the entire form and then submitting because then you get to the next step and then you can do new things, right? so this is actually something that I've been working on the last few months and something that isn't quite available right now but that we're working towards making available and it's
+
+@dexhorthy (50:53.536)
+so you
+
+@dexhorthy (51:02.984)
+So this is like creating a reward gradient for things that actually drive interesting like new th new new surfaces in the app? Cool.
+
+Oskar Wickström (51:12.492)
+Yes. And basically the idea, yeah, and I'm like let's be honest. I'm not an ML person, so this is like take this with a sort of I I hope I don't screw up the terms, but basically the idea is that you run these random tests and you collect more and more data about your target, your system that you're testing, and you should be able to use that data in some sense to
+
+learn that if I fill out the entire form and get past you know form submission, then I get more interesting state and I can do more more testing that I couldn't before. So what I've been building and experimenting with is a sort of model that learns from your prior tests and which you can then later on give goals to. So you can say stuff like I wanna run new tests
+
+that aren't plain random or like blind blind random walk, but instead try to get to new URLs or try to execute new code to find new values in the state, stuff like this. so that is very much trying to tackle this particular problem that that you brought up. Like this the random walk can it sort of it's it becomes like exponentially less
+
+probable to do all the things in the right order and not do any sort of destructive action in between that gets it all the way back to square one. There is another another mechanism to deal with this which is much much simpler that is already in Bombardil that we can talk about as well, which is called sworn testing.
+
+@vaibcode (53:00.025)
+Yeah, and this is is this the right idea?
+
+@dexhorthy (53:00.148)
+how does that work? Sorry, we're just trying to
+
+@vaibcode (53:03.681)
+If we're to draw this out, which is like you have your URLs, additionally, you have all these four action five actions you can do. They're all 20% equally weighted. Everything doesn't matter as much. And then we come back and we say something along the idea of like, hey, we can write a deterministic rule where clicking on you URLs is not as interesting as filling out forms and submitting submitting the button. And what you're suggesting here is taking this to the next degree, which is that's a deterministic rule we're writing. What we're gonna do now is we're gonna measure the state of the page.
+
+And we're gonna reward actions more that change the state of the page more. So when we can counter that same action again through another like random walk of the website, we're gonna prefer doing the things that trigger the state act state of the world more. Is that correct?
+
+Oskar Wickström (53:49.538)
+Yes, yes. So good good as I mentioned because I skipped over important part, the sort of go to solution so far in Bombardil has been you can write your action generators so that they do the more interesting thing in a very sort of guarded way, like, we're on that form, then we're only gonna do the filling actions and then we're gonna do the submission and then we get passed. So
+
+@dexhorthy (54:09.97)
+Right, we're not gonna when we get on the form we don't click all the nav links at the top. We're just gonna focus on the form. Yeah.
+
+Oskar Wickström (54:14.094)
+Exactly. And the web is like the worst possible case for this because there's always nav links at the top right. It's so frustrating. So yeah, you you can do that in your specs. You sort of guard against these things and sort of force it to make progress. But it's annoying, not great. So what I wanna do is like have Bombardel or some component associated with Bombardl learn these things and and make it for you, basically. But yeah, let's let's yeah.
+
+@vaibcode (54:18.818)
+Yeah. Yeah.
+
+@vaibcode (54:39.702)
+And this is no in if people haven't ever seen any sort of like reinforcement learning system or like agents that play poker or blackjack or something along there, this is not really too different than that. And like Oscar, I know you said you're not in the ML background, but like fundamentally if you're gonna change the reward system, at some point you're gonna define some sort of reward algorithm. And whether it's a trained algorithm, whether it's a hard code heuristic, it's gonna model in the same way that a lot of of these systems do. So like I I think this is if I
+
+To bet on how to make a really fast UI tasting framework. And I keyword being fast, by the way. because if you want it to be slow, you can just toss an LM at it and you can do something in some unit of time. But if you want a fast UI testing framework, this is the kind of approach you need to have. You need to basically take all your action on the page, you need to decide which one you're gonna take and keep traversing it until you get to what you defined as violations of the state graph. And I love this approach of speed over here. Speed is the speed is the magical answer.
+
+Oskar Wickström (55:21.069)
+Yes.
+
+Oskar Wickström (55:40.098)
+Yes. that is
+
+@dexhorthy (55:41.374)
+Dude, web testing is so slow. It's like the slowest thing in everybody's CI.
+
+@vaibcode (55:43.863)
+Yeah. Well you gotta wait for like s lo network loads at minimum and then you also have to wait for decision making processes which are like Yeah.
+
+Oskar Wickström (55:53.31)
+It is it is remarkably slow. And like this has been sort of a a a a guiding thing or like a a a common theme in in bombed like when I started Bombed, it was a year ago. it was also very slow. It was like one action per second, horrible. And we have gotten it up and up and up and up and up, and I've really come to appreciate like how important this is for the effectiveness of the testing. It's not only like a party trick or a cool demo that is fast, like it's
+
+it really translates into like bug finding capability and we've measured this and and it is a remarkable
+
+@vaibcode (56:26.858)
+I mean also like take what agents are good at. Agents, in my opinion, if you're gonna people are talking about this thing of software factories and everything, like the purpose of a software factory in my mind is to spend the maximum amount of time on generating code and the least amount of time on everything else. If your verification system takes a long time, that's time you're not generating code. Your factory is losing yield at that definition time. So like making this fast is critical to building this stuff in a really reliable way.
+
+Oskar Wickström (56:44.995)
+Yeah.
+
+Oskar Wickström (56:50.626)
+Yeah, that makes sense.
+
+like yeah. Yeah, I think it probably has a lot of like analogous ideas and I don't know, high frequency trading is probably a good good example.
+
+@vaibcode (57:02.794)
+Exactly. It's like if you're spending a lot of time on compute, you're not making money. If you're not trading, you're losing money. Exactly.
+
+Oskar Wickström (57:07.47)
+Yeah, and you gotta lose like the arbitrage timing and all that stuff. So yeah. and and sort of I I also experimented with like using LMs and decision models like JEV in this loop. And you can get some stuff done and like you can guide it towards some some useful goals. But it turned out that like random random walks were even better. And targeted quick walks are even better. So
+
+@dexhorthy (57:31.348)
+Hmm.
+
+Oskar Wickström (57:35.97)
+So what I've been trying to do is like find a way to do this kind of learning and feed that back into Bombardyl in a way that it can execute as fast as it does the random walks, basically.
+
+@dexhorthy (57:46.844)
+Okay, so instead of training a training a traditional model, you're just having a model evaluate performance and try to hill climb by modifying deterministic code.
+
+Oskar Wickström (57:58.232)
+Well, so the idea is this. Bumbledil basically has this tree of actions with the weights and it it tries to it sort of collapses that tree into just a list of of weights. But in any case, it then does this weighted random picking based based on the the individual weights of of each each one. What if you had a service that could provide you other weights in a given state and that or or a model?
+
+That is sort of how this works. So you upload all your traces, all the recorded tests that you have done so far to to the service, and then when you run new tests, you say something like a goal. You give it a goal, you say, I wanna hit this URL, or I wanna test this function in JavaScript. You can do that as well. You can say,
+
+Maybe you're testing a pull request or something and you have a diff and you change some very important function, you can say, I want to run tests so that this function gets run more. That's the reward I wanna sort of give. And this this this model will come up with sets of weights that apply to different states in Bombardil. So when Bombadil runs, it w won't use its random walk anymore. It will use these other weights, and those will guide the test to
+
+@dexhorthy (59:14.1)
+Hm.
+
+Oskar Wickström (59:23.416)
+these rewarded states basically. That's the idea. And yeah, I've been experimenting with sort of exploratory goals. These are things like find more URLs, find more JavaScript code that runs, find more state values and and so on. but you can also do targeted tests like the the executing this function, reproducing old bugs has been very interesting. You basically get like regression testing for free. And
+
+Or or like hitting a URL or or something like that. So you can also do goals like maximizing a value or yeah.
+
+@vaibcode (59:56.812)
+This is
+
+@vaibcode (01:00:03.458)
+This is really freaking cool. I think a lot of people that have not
+
+heard of PBT, have not heard of fuzzers, have not heard of other approaches beyond unit test and integration tests, hopefully walked away from this with a really good understanding of like one, what those concepts are, because like Oscar you did a great job of like walking us through that today and educating at least myself and Dexter on this. and I think the most fascinating part was how do you take this really well academic concept and bring it into a practical world where we're all struggling, which is UI based testing. And it is wild
+
+Oskar Wickström (01:00:23.724)
+Okay, cool. Good.
+
+@vaibcode (01:00:38.554)
+That so few people have ever attempted in the past to try this in the UI testing world. And I think it's because you're either in the academic world and thinking about these problems, or like the traditional problems of where you have to deal with it are kind of like fuzzing, where you're building like a CLI or a distributed system and you're deep in the weeds of it, and you're like, yes, I need to make sure that my server does not crash. And like, yes, we have academic work and like real engineering work proving that, but like when it comes to UI, it's like no one's given it that love and care.
+
+not approaching it with that same mindset. I think like the company you're working at really anthysis has a really good approach of like just thinking about this and taking your experience with thinking about it from the UI perspective and this problem and adapting it is like a beautiful thing to go see.
+
+Oskar Wickström (01:01:24.686)
+That's cool. Yeah. I I appreciate that. Like I yeah, I think there's like a yes, yeah. Okay. So yeah, and Tips is is the company that I work for and we provide Bombadle as an open source project that you can just use in, you know, normal developer environment, CI, whatever you have. Definitely. It's also part of like the the the commercial offering. It's sort of a tool in the toolbox of the commercial offering, but yeah.
+
+@dexhorthy (01:01:25.364)
+So
+
+@vaibcode (01:01:28.46)
+Bombadill's open source, by the way, right? Just to be if I remember correctly. Yes, okay.
+
+@dexhorthy (01:01:45.076)
+Wait, how does
+
+@dexhorthy (01:01:51.492)
+How does how does Bombadil make money? You I I know you're not just getting paid mad money by antithesis to make cool shit on the side. So you guys have like a paid thing.
+
+Oskar Wickström (01:01:59.638)
+Okay, so yeah, so untips is the sort of regular platform, it's this deterministic simulation testing platform. And in in the beginning it was mostly like testing databases, distributed systems, stuff like that. but you can also
+
+@vaibcode (01:02:14.838)
+Which is very hard for everyone that doesn't know.
+
+@dexhorthy (01:02:17.8)
+Ha ha.
+
+Oskar Wickström (01:02:18.316)
+Yeah. And and and the the problems that you find are very hard to debug unless you have determinism. And most of these systems weren't built with that in mind, basically. So they they sort of
+
+@dexhorthy (01:02:25.278)
+You go
+
+@dexhorthy (01:02:30.408)
+Go look up the Jepsen papers if you haven't read those, they're fascinating.
+
+Oskar Wickström (01:02:35.362)
+Yeah, yeah, yeah, exactly. And but it be basically like this system wide deterministic environment that you can run your stuff in, but you still have to write these workloads they're called. And Bombardilla is like a workload that runs on browsers. So if you have a system you can package it up with Docker and run it in a tipsys, you can also just throw Bombadilla at it and get some testing that way. So that is sort of how they're connected, yeah.
+
+@vaibcode (01:02:57.57)
+That's cool.
+
+This was a ton of fun. the any closing notes from you, Oscar, that you wanna have? And then otherwise Dexter, you can do the recap and just get us on board on there.
+
+Oskar Wickström (01:03:12.226)
+Yeah, I think it like yeah.
+
+@dexhorthy (01:03:12.702)
+Closing thoughts, what's next? How can people be helpful for you? How can they get in touch? Et cetera, whatever whatever is interesting to you.
+
+Oskar Wickström (01:03:20.002)
+Yeah. I I think you nailed it in terms of like where the sweet spot is that I'm trying to hit. It's like somewhere in between regular business systems, sort of just the bread and butter stuff of the industry, and like getting some ideas from academia, getting some good stuff from the the sort of hardcore systems things going on and like being in the middle, drawing the best from everything and and trying to to have an impact on sort of like all the other stuff that hasn't received the
+
+all all the the love from PBT basically. So th that is sort of what Bomberdill tries to do, I I would say. And yeah, what you can do is like if you want to follow this along, I'm on Twitter. I post a lot about this stuff. also we have a Discord that you can probably find from the the Bomberdill site. There's a manual online. And yeah, what I'm working on now is like a lot of this targeted sort of property based testing
+
+for Bombadil to make it more smart and to be more even more effective at finding bugs and and so on. We also do a lot of work on alternative drivers. So we've only talked about browser browsers so far, but Bombadil has like first class support for terminal UIs. We have experimental drivers coming for various GUI frameworks and platforms like Mac OS and Linux, Wayland. those are not released yet and but if you're interested in that stuff like
+
+tech me and and we can talk about that. various other UI frameworks and and similar sort of setups as well. So anything which is like an interface in a sense can can in in theory be tested in this style. So yeah.
+
+@dexhorthy (01:05:04.478)
+Very cool. Awesome. I love it. cool. We'll do a quick little recap. I guess I'll share my whole screen. cool. So on this week's AI That Works, we talked about formal verification and I guess property-based testing for UIs with Oscar from Antithesis. So we talked about the history of testing systems, the relationship between example versus property testing, as well as the spectrum from unit test to end to end tests. We talked about a bunch of examples of like
+
+the classic web driver Selenium playwright-based testing. We looked at a gentec browser testing and the loop there. We did a deep dive on like classic property based testing for some simple examples. And then we got into the loop for doing custom weighting, custom extractors, custom actions in a framework called Bombadil, which is super fun. my favorite part of this was we ran through a bunch of prompts that you can give to your coding agent to write scripts to do playwright-based testing.
+
+to write Bombadil specs to verify states like, hey, every time I click a button, there should be a loading spinner, all sorts of fun stuff, and even into their like custom trace debugging stuff and like finding violations and things like that. So super fun episode. Oscar is smart as heck. And this was I learned a lot. thank you both for coming. This is great. Let's get into it.
+
+@vaibcode (01:06:22.744)
+It's tons of fun on me guys. This is really, really cool.
+
+Oskar Wickström (01:06:23.064)
+Very cool.
+
+Yeah, thanks so so much for
+
+@dexhorthy (01:06:26.069)
+That'll work.
+
