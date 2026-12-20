@@ -12,11 +12,11 @@ description: |
 event_link: https://luma.com/agentic-coding-for-normies
 eventDate: 2026-12-15T18:00:00Z
 media:
-  url: https://www.youtube.com/playlist?list=PLi60mUelRAbFqfgymVfZttlkIyt0XHZjt
+  url: https://www.youtube.com/watch?v=Ruyvq86I-AE
   type: video/youtube
 links:
   code: https://github.com/ai-that-works/ai-that-works/tree/main/2026-12-15-ai-coding-for-normies
-  # no youtube link here yet
+  youtube: https://www.youtube.com/watch?v=Ruyvq86I-AE
 season: 2
 episode: 85
 event_type: episode

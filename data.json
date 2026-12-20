@@ -9,15 +9,16 @@
       "eventDate": "2026-12-15T18:00:00Z",
       "event_type": "episode",
       "media": {
-        "url": "https://www.youtube.com/playlist?list=PLi60mUelRAbFqfgymVfZttlkIyt0XHZjt",
+        "url": "https://www.youtube.com/watch?v=Ruyvq86I-AE",
         "type": "video/youtube"
       },
       "links": {
+        "youtube": "https://www.youtube.com/watch?v=Ruyvq86I-AE",
         "code": "https://github.com/ai-that-works/ai-that-works/tree/main/2026-12-15-ai-coding-for-normies"
       },
       "season": 2,
       "episode": 85,
-      "isPast": false,
+      "isPast": true,
       "isWorkshop": false
     },
     {
@@ -1845,14 +1846,14 @@
   ],
   "meta": {
     "totalEpisodes": 88,
-    "completedEpisodes": 83,
-    "upcomingEpisodes": 1,
+    "completedEpisodes": 84,
+    "upcomingEpisodes": 0,
     "workshops": 3,
     "seasons": [
       1,
       2
     ],
-    "lastUpdated": "2026-12-15T03:56:52.242Z",
+    "lastUpdated": "2026-12-20T03:49:53.940Z",
     "generatedBy": "validate-metadata.ts"
   }
 }

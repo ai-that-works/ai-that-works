@@ -10,28 +10,6 @@
 
 </div>
 
-<div align="center">
-<h2>🦄 <strong>Next Episode</strong></h2>
-<h3><strong>AI Coding for Normies</strong></h3>
-<p><strong>Tuesday, December 15, 2026 at 10 AM PST</strong></p>
-<p><em>Agentic coding isn't just for senior engineers anymore. This week we walk through how non-engineers, the "normies", can use coding agents to build real software: picking the right tools, writing specs an agent can actually follow, and knowing when to trust (or distrust) the output. We'll cover the mental models, guardrails, and workflows that make AI coding approachable without needing a CS degree.
-
-Meet the Speakers🧑‍💻​
-
-​​Meet Vaibhav Gupta, one of the creators of BAML and YC alum. He spent 10 years in AI performance optimization at places like Google, Microsoft, and D. E. Shaw. He loves diving deep and chatting about anything related to Gen AI and Computer Vision!
-
-​Meet Dex Horthy, founder at HumanLayer and coiner of the term Context Engineering. He spent 10+ years building devops tools at Replicated, Sprout Social and JPL. DevOps junkie turned AI Engineer.
-</em></p>
-
-<a href="https://luma.com/agentic-coding-for-normies" target="_blank">
-<img src="https://img.shields.io/badge/🦄_REGISTER_NOW-Join_Live_Session-ff4444?style=for-the-badge&logo=calendar" alt="Register Now">
-</a>
-
-</div>
-
----
-
-
 ---
 
 ## **What We're About**
@@ -105,12 +83,12 @@ Before joining, get familiar with our toolkit:
 <tr><td>
       <div style="padding: 8px 0;">
         <div style="margin-bottom: 2px;">
-          <span style="background: #dc3545; color: white; padding: 2px 6px; border-radius: 3px; font-size: 11px; font-weight: bold;">UPCOMING</span>
+          <span style="background: #28a745; color: white; padding: 2px 6px; border-radius: 3px; font-size: 11px; font-weight: bold;">PAST</span>
         </div>
         <div style="color: #666; font-size: 13px; margin-bottom: 4px;">2026-12-15</div>
         <div style="font-size: 16px; line-height: 1.3; margin-bottom: 6px;"><strong>#85</strong>: AI Coding for Normies</div>
         <div style="font-size: 13px; color: #666;">
-          <a href="./2026-12-15-ai-coding-for-normies">code</a> • <a href="https://luma.com/agentic-coding-for-normies">register</a>
+          <a href="https://www.youtube.com/watch?v=Ruyvq86I-AE">watch</a> • <a href="./2026-12-15-ai-coding-for-normies">code</a>
         </div>
       </div>
     </td><td><div style="padding: 8px 0; line-height: 1.5;">Agentic coding isn't just for senior engineers anymore. This week we walk through how non-engineers, the "normies", can use coding agents to build real software: picking the right tools, writing specs an agent can actually follow, and knowing when to trust (or distrust) the output. We'll cover the mental models, guardrails, and workflows that make AI coding approachable without needing a CS degree.

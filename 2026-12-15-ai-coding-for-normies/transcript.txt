@@ -1,0 +1,584 @@
+@vaibcode (00:00.962)
+Hello, hello, hello, welcome everyone. Today's episode is is going to be a different one than normal. How's it going, Dex?
+
+@dexhorthy (00:09.998)
+I don't know I'm good. I I don't think we should call it AI coding for normies, because I don't think normies like being called normies. But if you're watching this and you're a normie, you're in the right place. And if you're watching this and you don't think you're a normy, you might still be in the right place. But we don't have to put labels on it guys.
+
+@vaibcode (00:20.482)
+Well, I'm a normie. You're
+
+@vaibcode (00:31.278)
+Ha ha ha.
+
+that's funny. How are you doing, man?
+
+@dexhorthy (00:38.219)
+I'm good. We just did this crazy launch. It literally just went went live like ten minutes ago that I'm super excited about. Do you want to hear about it? Alright. Little sidetrack and then we'll talk about I'll do my my best XQC impression. I promise it's coming. no, I mean I so I think I've been talking to a lot of developer productivity leaders at a lot of large enterprises.
+
+@vaibcode (00:45.386)
+tell me about it.
+
+@dexhorthy (01:03.486)
+and three months ago, the idea was, hey, we have a lot of very senior, you know, principal, distinguished engineers, and there's at least two or three of them in different parts of the org that are all building their like software factory with the intent to like roll it out to their team and maybe to the company. and this idea of like, hey, we're have one shared super factory for the whole company that's gonna handle all our stuff. kind of like how CI works. Like most companies have like one team that maintains the core CI for everybody.
+
+and I think the conclusion that people have come to is like, okay, there's all these engineers with all these opinions and they're all kind of building in different ways for different needs for their squads, and actually the the expectation is like small parts of the company will all create their own software factory shaped thing, pile of automations and coding agents and all this stuff that helps you ship. And that the developer productivities team, their their job is gonna be less to like
+
+create the factory that everybody uses and more so to provide building blocks to all of the teams in their company to kind of stitch together their own automations and workflows and software factories. Does that make sense?
+
+@vaibcode (02:12.68)
+@vaibcode (02:18.68)
+Yeah, I I mean building build tools for the tools. Like that's kind of where the meat is going, right?
+
+@dexhorthy (02:25.516)
+Yeah. But I mean like we didn't we didn't see this play out in CI, right? Like CI is still like a thing that is like basically the same across almost every team. Like I don't give you a way to launch VMs and a cache for your modules and a GitHub connector and expect you to write a bunch of custom code to build a CI system out of primitives. Maybe we'll do that someday. But I think the the like
+
+full software development lifecycle of how we build and launch and maintain and respond to bugs and outages and and and and and vulnerabilities and all this stuff is like it's it's it's bigger scoped and there's like more ambition there and I think like locking an entire company into one way of working. Anyways, this is the thing we launched is like a feature where you just you launch a prompt and it builds a custom little factory based on these primitives that I'm I'm excited about. But we don't have to turn this into a factory ad.
+
+@vaibcode (03:15.106)
+Funny. well, give your give everyone a brief intro and then I think we'll get right to it today.
+
+@dexhorthy (03:20.556)
+Yeah, sorry. so I'm Dex. I'm the s was formerly the CEO and co founder of Human Layer. Now I am member member of technical staff at Factory and that's probably probably starting next year I will I I get to Well, we started when we when we started this podcast, we were we were both we were both founders and we wanted to get together and share AI techniques that worked in the real world and that would help you take, you know, what was a cool demo and make it production ready and and and a high quality product that you can turn around and use in a serious
+
+Like situation.
+
+@vaibcode (03:52.713)
+And I'm Vivov and over here we're over at the team at Boundary where we make new programming language and tool chains for making agents more efficient at programming. But today's episode Today's episode is one that I think is how do I put it? we've all seen the memes of XQC going and rage quitting and being like, hey, whatever this git thing is, go use this. And like he's building some incredible things. He's been mana if you haven't seen it, like XQC is a streamer with
+
+@dexhorthy (04:01.899)
+And what are we talking about today?
+
+@vaibcode (04:21.87)
+Tons of with tons of experience of really making code n with tons of c experience of like one just entertaining people, but two, really just developing his own skill set in various domains. And I think one of the most interesting things is he's really gotten hooked on AI coding. He's specifically hooked on it because he can build video he can build video games, which is a thing that's near and dear to him. But
+
+what I would call a traditional non-software engineer can the fact that they can just imagine a game and make it happen is kind of fascinating. And the most interesting thing is on all of Twitter you see all these people talking about how he should and shouldn't be coding and what he should be doing. And you see like Jared Palmer from GitHub being like or I guess now wherever he's at he's a cursor being like this guy doesn't even know what Git is but he's using but he's using Git
+
+This guy doesn't know any of these tools, but he's still making progress. I thought a really interesting thing would actually be to share Dexter's and I's opinion on how some of this on how someone like that might want to develop and build software in the future.
+
+@dexhorthy (05:30.178)
+Are we gonna do the reaction thing? Are you gonna play the clip and we're just gonna talk about it? Alright, amazing. So we're gonna watch some clips and then ideally, yeah, we'll get into a little bit of the theory and maybe some whiteboarding on like, hey, what are the pros? What are what what is going right here? And like, hey, what if you wanted to go from from whatever we're looking at to level up a little bit? What are the like introductory concepts that are worth understanding that'll help you go from, you know, I'm just shouting at at my agents to like
+
+@vaibcode (05:33.282)
+I've got some clips. I've got some clips. Let's go check.
+
+@dexhorthy (05:56.93)
+Hey, I'm getting even better results than I was before because I kind of understand one, you don't have to be an expert on on AI or engineering or context windows or any of this stuff, but the goal will be like you come away with this with some lessons of like, cool, what's what's one level up from from from just screaming into the mic, which by the way I'm a huge fan of. I was very entertained this week. We both we all we've all done it. usually with a lot more swear words, honestly.
+
+@vaibcode (06:17.11)
+I do it.
+
+@dexhorthy (06:24.898)
+But but yeah, how do you how do you how where do you go from there and what are like some sort of like approachable concepts that you can apply in your building? All right, let's let's let's let's fire we have fifteen minutes. Incredible.
+
+@vaibcode (06:38.35)
+I I'm showing the tab, right? Yeah.
+
+@dexhorthy (06:40.396)
+Yeah. you're sharing the whole window, I th no, it's his yeah, okay.
+
+@vaibcode (07:03.554)
+Ha ha.
+
+@vaibcode (07:40.802)
+Ha ha ha.
+
+@dexhorthy (07:42.584)
+God damn.
+
+@vaibcode (07:46.594)
+Okay, firstly, use your brain or don't use your brain. Where do you fall on that?
+
+@dexhorthy (07:52.258)
+You know, there is there is a level of using your brain too much where you think you're too clever. Like, I'm trying to play devil's advocate here because like my my core thesis of like if you're just getting into AI coding is always like don't outsource the thinking. If you just like basically the only difference between what you can produce and what someone else can produce is one, like the ambition of what you you can ask the model for, which we're gonna see some great examples of of like
+
+Knowing what to ask for, asking for things, asking for bigger things, more so asking for anyone can ask for more stuff. I think asking for creative things, like I don't know, if you if you bring no taste and judgment to the equation, then you get the same slop as everybody else. If you just open Claude and say make me a game, you're not gonna you're just gonna get the same game that anyone else could open and and make me a game, versus like, he is using his brain, we're gonna see. he's gonna ask for very specific things.
+
+@vaibcode (08:44.994)
+I think I think the key part is that a lot of people use their brain too early. It's about the point at which you use your brain is like apply your brain cells, in my opinion, at the time of iteration loops, not at the time of like trying to craft everything up front. And even if you are gonna craft everything up front, let the model spin up a bunch of ideas and then use your brain after that.
+
+@dexhorthy (09:08.866)
+This is I was just post- I was writing an article that I haven't published yet, but I was talking about all the skill packs in the world. and do you remember G Stack? Gary Tan's like skill pack. So I had a I I wrote a ton of like, hey, here's all the here's how I would have designed this if I was if I was building this from scratch. But there is a skill in there that I found very inspiring, and I actually like took inspiration from and put into a bunch of my workflows called Design Shotgun. And I think we've talked about this on the show before, but it's basically like
+
+@vaibcode (09:17.219)
+Yeah.
+
+@dexhorthy (09:36.428)
+Make ten versions of this all on one page for us to look at. And then and then I'm gonna pick the one I like the best. And then you're gonna give me ten more versions that are inspired by that one. And you like slowly refine, like you don't even know what's possible, but visually very quickly you can like, I like that, I like that, I like that. Pull those three together and then give me five versions with more tweaks. It's this like the almost like a genetic algorithm thing of like you're you're doing random small changes to like
+
+@vaibcode (09:48.977)
+that's cool.
+
+@dexhorthy (10:04.222)
+shake out what are what are I don't know what my opinions are until I start looking at stuff. What do we got here?
+
+@vaibcode (10:08.416)
+Well I I do I do the exact same thing. Like when I make design changes, I let the model cook on a lot of options now. But now what I have it do is I literally have it present to me like sample code and like here's option one, option two, option three. And this is so much easier to read than in Claude's stupid ask question button. And then I can literally just I can dif
+
+@dexhorthy (10:23.97)
+Yep, this is easier to read. It's it's more visual. And you can always say like I don't like either of these and but it's it's gonna give you Yeah, it's gonna give you the language that to talk about well I like this about this and I like that about that. It's a r it's a much more human friendly way to like figure out what we wanna do.
+
+@vaibcode (10:27.937)
+Exactly. Yeah, so I literally have a neither option. I use neither I
+
+@vaibcode (10:42.582)
+Exactly. And then I just copy and paste and I send all of them back to the model. And we just keep iterating until it just gives me this, it gives me this until every single thing is answered. And it's so nice.
+
+@dexhorthy (10:50.38)
+This is another this is another really good pattern that I think people don't think about enough, which is like, hey, I made some decisions and I need to get them into the model. And people think that means I need a back end and I need to write things to files and stuff. and ho hang on, let's let's put the video back on. I I I I'll be right back.
+
+@vaibcode (12:56.194)
+Okay. That was a long prompt. And that's actually what are your thoughts on that? Should we should people prompt that long or not?
+
+@dexhorthy (13:04.226)
+I mean, we've talked about this before. Like you you love you're you've always said you're a big voice mode fan because it's a just a different mode of like there's a lot of pressure when you're typing. I don't know why. Even when you're typing like you're not thinking about it, like voice mode lets you be a lot more just because this i you can speak at the speed of thought, much faster than you can type. And so all of your ideas can come in. And he's doing the thing that we said, which is like, you know, he's using his brain, he's picking out vibes that he said, like
+
+Vampire and Christopher Nolan and all this stuff. Like, I think people people th I first saw this in like image generation. Like, the more like re things you can reference, like, you know, Art Deco or like whatever it is, like if you know the voc I mean, and and Lauren Laurentan Potato talks about this too, is like if you know the vocabulary of the space you're talking about, you can get much better results from the models because you can say one word that activates this whole like billions of weights.
+
+that all know about how to apply this concept to the work that it's doing. What do you think?
+
+@vaibcode (14:04.718)
+Yeah. I'm perfectly aligned. If you are not an engineer, you should only ever use voice mode to talk to models for any sort of agent engineering task. You will I think that and specifically you should not use Whisperflow, you should not use granola, you should use the models direct transcriber. And the reason is Whisperflow and Granola are great for actually putting polished text out there. But I think one of the benefits of using the models transcribers is
+
+@dexhorthy (14:13.454)
+Interesting.
+
+@vaibcode (14:32.585)
+At least as of right now, they don't do any of the text fix ups. So you just get directly what you're saying. And it's important the model can recognize that you don't know what you're talking about. Like there's this subtlety
+
+@dexhorthy (14:42.286)
+okay. Do you think they actually train on that? Like like reading b I mean, I the Claude models have always been like regaled as like, hey, and this is my experience too, they're much better at reading between the lines than like the the soul and like codex class models, which tend to be a little more literal.
+
+@vaibcode (15:02.658)
+I don't know if any of the models specifically train on that, but I think if if they're training on multimodal data, they're training on audio, they're training on text, they're training on video, they're training on images, sub subtlety is not that hard to get. It's not that hard to see that someone doesn't know what they're talking about when they're rambling. And you can tell the level of expertise someone has just by quickly reading exactly what they said. Right? Even a technical person, take a technical person that's a database expert, go have them talk about React.
+
+@dexhorthy (15:19.554)
+I like that.
+
+@vaibcode (15:28.962)
+They might be able to talk about it, but you'll see that they're stuttering in different places that they don't stutter in their area of domain expertise. But if the voice transcriber has fixed up the text for you, then you're kind of screwed. I do the same thing actually, funnily enough. Like when I use
+
+@dexhorthy (15:36.108)
+Yep. Yep.
+
+@dexhorthy (15:42.38)
+You you think the you think the native voice mode in like the Codex app does not does does not do any fix ups?
+
+@vaibcode (15:49.44)
+It doesn't.
+
+No, I don't see it. I I mean I can try actually I'm yeah, I'm actually curious. I'll let me check really fast. I can just A B test this really fast.
+
+@dexhorthy (15:55.082)
+Interesting. All right, we'll have to play with that.
+
+@vaibcode (16:03.038)
+so like help me I I I guess yeah yeah. Actually never mind, like say something there like that.
+
+Yeah, it literally has exactly what I said over there. It says so like help me, I it just has all my stutters the whole way through.
+
+@dexhorthy (16:18.171)
+I see. It has all the filler words and stuff. There's no post processing. Okay.
+
+@vaibcode (16:21.248)
+Exactly. Exactly. And that's amazing. That's great for non technical folks. Let's keep going.
+
+@dexhorthy (16:26.956)
+Okay.
+
+Yeah. What do you think of the the the the Tariq and and Lauren and and and exc the the podcast that was like Lauren was like if you want to do software engineering you should go read a book about software engineering so you can like learn the words.
+
+@vaibcode (16:44.808)
+here's my thought on this. Obviously knowing things is better than not knowing things if you wanna do things in that domain. Being able to say things like use a data like even XUC, he's starting to use words that are that are like where was this? He said this where is this?
+
+@vaibcode (17:09.955)
+Like he's using like the bench. That probably is like it's a more technical word. It probably means like some test bench or something. Or maybe it doesn't.
+
+@dexhorthy (17:17.088)
+No, no, he's saying Magnificent is now on the bench, like that model is fired and we're putting in a new model.
+
+@vaibcode (17:20.91)
+that's funny. That's funny. Wait, let me see. Wait. Let me find the thing. He said something technically. I wonder from
+
+@dexhorthy (17:27.532)
+He said something about swarm he's a randomizer, yeah.
+
+@vaibcode (17:30.188)
+Yeah, like like what is a randomizer? Like that's yes, technically if you're it's like pseudo-technical, but it's not a normal word that you're gonna use as much. where is this? There was an example, but I think the key part is like even if you don't do that, just by experiencing something enough and by reading more and more of the things that it gives you, you will learn the vocabulary. So, like for example, if you've ever played a sport, like I play pickleball sometimes, the word think
+
+@dexhorthy (17:40.854)
+Alright, let's keep going.
+
+@vaibcode (17:59.714)
+didn't mean anything to me until I played it enough that I was like, that's a dink. That's the kitchen. That's a volley. That's a smash. Like these words you contextualize naturally over time just by engaging with the activity. And I think AI is not any any different than that. Encoding isn't any different. So you could learn it and you could actively go set aside the time to study it. But also you could just
+
+vibe and eventually to learn it by experience.
+
+@vaibcode (18:30.104)
+What are your thoughts?
+
+@dexhorthy (18:30.742)
+Yeah. Yeah. yeah, I'm tryna I'm trying to center recenter on like you know
+
+@dexhorthy (18:44.3)
+You know, we do a lot on this advice on this show that is for for like people who are quite technical. And so I'm trying to like recenter the the language. But let's let's let's let's let's keep watching the video and let's see where we get to.
+
+@dexhorthy (19:07.458)
+This is
+
+@vaibcode (19:09.986)
+What do you think about swarm all that? Like what what is
+
+@dexhorthy (19:12.748)
+So this is the one that I kind of probably have the the most like there's the most nuance of like, yeah, if you just have a single chat and you say, hey, go do this thing and it doesn't use any subagents, like probably will be slower, probably might not get as good results. I think there is there is a downside to using subagents all the time. And I think like Anthropic actually released in their paper, they're like, do not tell the model when and how to use subagents. Instead, like let the model decide when and how to use subagents because it's
+
+better, it's been RL'd and it's like been RL'd in an environment where it's deciding how to break up the work and how to how to segment it up. And so like over swarming is a thing. And like the downside of like parallelism, right? It's just like human parallelism, right? When you have ten people working on a project, they all lose a little bit of context about what everybody else is working on. And so it's harder for them to make the right decision without actually pulling all and it creates this communication overhead between all of them. And so if you have a good orchestrator and it can decide like
+
+@vaibcode (20:08.481)
+So what should
+
+@dexhorthy (20:10.86)
+You, as a human, say, we have this project. I want three people on this project, because that's the right number, that's the right trade-off between parallelism without creating too much communication overhead. And you might pick a different project and your instinct might say, this one needs 10 people on it. And you have years and years of experience of being on tech projects that has built that intuition. And the model has thousands of years in the RL dungeon, like being trained to break up work and design projects that give it the best intuition for.
+
+@vaibcode (20:25.422)
+So I have a question.
+
+@dexhorthy (20:39.274)
+its sub agents in its harness and what's the best way to break things up.
+
+@vaibcode (20:43.286)
+Okay, and then another question I have for you is like, can X Q C like what should he be saying? What should he be saying swarm all that or should he be saying something different?
+
+@vaibcode (20:54.35)
+Cause he doesn't have the background to know where the parallelism lasts. Like he just can't know this today. So what's a better default?
+
+@dexhorthy (20:54.668)
+Like I said,
+
+@dexhorthy (21:04.052)
+I would say something more like you decide how to break up the work and how how many agents to use.
+
+@vaibcode (21:10.551)
+I see. So you'd you would like you would like translate that down a little bit. You would say like d
+
+@dexhorthy (21:14.274)
+I would tran I would I would I would de emphasize a little bit of the steering of like telling the model how to work. I mean especially especially if you're not familiar with like the the you know the trade offs you have intuition of like again how many how many how many work streams should this be broken up into to get the best result the fastest with the you know the right amount of tokens and all of this. But also like if you're talking to an agent and it's not using any sub agents, then you should steer it in some way to say like
+
+Hey, some of these things can be done in parallel. I want you to break it up. Like that's the kind of middle ground between, hey, I want a game and hey, I want massive swarms mega cooking on, you know, I want thousands of agents on this thing.
+
+@vaibcode (21:51.788)
+Ha ha ha
+
+I I have a slightly different take. I'm like, I think for this, I most of the time it probably is the more tempered approach to go do that. But if you're a non-engineer, you should just use one main thread at all times. And everything should always go in a background agent for you. And then and the reason for that is because now you can interrupt your main thread as you're seeing results happen and be like, don't do that, do this, don't do that, do this, and be really reactive to the system. Whereas if stuff is happening exactly, and if it's on the
+
+@dexhorthy (22:22.402)
+Yeah, you could pick up and you could pick up and re-steer.
+
+@vaibcode (22:26.314)
+Exactly. Otherwise if you're on the main thread and at work is happening directly on that, you're kind of screwed as a non engineer.
+
+@dexhorthy (22:33.154)
+The other thing I saw him say that's really interesting is a thing that I've heard you say as well, which is like, Hey, give me little updates as you're working. I wanna stay in touch with the work and the progress. And when you said this about building like a VM or a garbage collector or some very, very deeply technical projects, it's funny that he actually got to the same thing of like, Hey, if you don't tell these things to d this is interesting that this behavior isn't in the model. Like, I would assume that if you have human preference models during training that
+
+@vaibcode (22:40.592)
+yeah.
+
+@dexhorthy (22:58.146)
+People would realize that like humans don't just want to come back in an hour and see a bunch of stuff done and it might be off. He wants to be in the loop, but not blocking every decision. He just wants the information about what's changing and getting the updates. I think that is actually awesome.
+
+@vaibcode (23:12.65)
+You also want to know another fun fact. I ran some metrics on like my agent sessions. Apparently my agent specians spend about how many how many times was it? Forty minutes about by twelve hours. my agent specials spend about five and a half percent of their time regularly on just updating the parent agent. That's of the time. Yeah, about five percent of my net time of like why wall time of tasks being finished is spent on that, which is kind of insane.
+
+@dexhorthy (23:33.868)
+Yep, they get really chatty.
+
+@dexhorthy (23:42.122)
+And yeah, it's so funny. We so again, we ship this thing in factory today. It's actually kind of nice. It's like we ship this thing called WorkStreams, which basically gives you a parent agent that orchestrates swarms of worker agents that can all themselves call their own like classic, like read-only sub agents, basically, like non-interactive subagents. And the amount of time that our harness guys spend tuning the chattiness of the sub agents to the orchestrator and building evals for this stuff of like, how do I make it so these things like
+
+'Cause the the failure mode is they don't update often enough and then they do stuff and the orchestrator can't surface it to you, it has to go like interrupt them and say like if I say, Hey, how are we doing, it may go interrupt all the agents and be like, I need a status update now which is probably not optimal compared to letting the agents send updates as they hit milestones.
+
+@vaibcode (24:19.758)
+Mm-hmm.
+
+@vaibcode (24:28.578)
+Well that that's kind of what it is, but another way that I was thinking about is like I wish when I was running background tests and like I'm not gonna be at my computer for the next ten hours, I could just be like turn off message to agent and my sub agents will not use that tool call. So it'll just cut down my cost and my latency by like five to ten f easily five percent.
+
+@dexhorthy (24:47.83)
+Interesting. You basically don't want them to talk to the to the parent until they're like actually done. Like basically they're they don't have message they don't have message parent, they only have like final message and stop at which point the parent can go check on them and see what what they did.
+
+@vaibcode (25:04.045)
+Yeah, I'll show you something. I you'll probably appreciate this. it just on this topic is like I also found this. Apparently my agents in like this one session, which is like twelve and a half hours long, it spent five point seven hours literally just trying to understand the code base. Literally just understand the code base. And the most ins this is I I it spent
+
+@dexhorthy (25:14.541)
+Yeah.
+
+@dexhorthy (25:18.791)
+Reading code.
+
+@dexhorthy (25:23.05)
+Across how many agents? Like do you think it was broken up efficiently? Is that part of it because lots of them are rediscovering the same thing?
+
+@vaibcode (25:31.328)
+One point seven hours calling grep, forty minutes calling LS. And like this is kind of interesting, you know? I I don't I don't know what it really
+
+@dexhorthy (25:38.796)
+That's L S and then the the inference call to like do something with the L S result, right?
+
+@vaibcode (25:44.866)
+Yeah, y I think this isn't
+
+@dexhorthy (25:46.776)
+That's not actually the CPU runtime of LS, right? 'Cause that thing runs in milliseconds, if not faster.
+
+@vaibcode (25:51.884)
+Well it depends on well I th let me see what I had. Six thirty nine. per LS call. It's actually not too bad. Thirty-nine minutes times sixty divided by six thirty-nine. It's like three seconds per LS. So there's probably some LSs that are here. If I search this. some are combo some are probably like combo commands. Yeah, it looks like this this is some probably just took a longest time. So it sounds like this is like the code gen just took a while. Like the agent call also took a while.
+
+@dexhorthy (26:21.142)
+Yeah, yeah. I this is must be factoring like the inference in response to an LS. Okay.
+
+@vaibcode (26:24.3)
+Yeah, exactly. Exactly. But it's still kind of insane that it takes that long, if you think about it.
+
+@dexhorthy (26:30.018)
+Yeah, it spends that much time just like reading the files. This is cool.
+
+@vaibcode (26:32.973)
+Yeah. let's go back to XCC. share different screen, back to it.
+
+@vaibcode (26:53.336)
+Did you check that? It said the people running the thing. He called them people.
+
+@dexhorthy (26:56.652)
+Yeah. Yep.
+
+@vaibcode (27:17.912)
+That's funny, he's ca he's figured out he's figured out the computers are CPU bound implicitly.
+
+@dexhorthy (27:23.97)
+Yep. Yeah, okay.
+
+@vaibcode (27:25.771)
+Like it i like obviously he's a gamer, so he understand he understands this.
+
+@dexhorthy (27:28.832)
+So again he's doing the like he's trying to maximalize parallelism. again this is the this is the thing that I have yeah, go ahead.
+
+@vaibcode (27:35.536)
+Yeah, he's
+
+He's doing exactly what you said. Let the compu let the agent decide how many sub agents to have. But he's doing it based off of CPU load.
+
+@dexhorthy (27:45.878)
+No, but he's saying like I guess. Yeah. the it's not the model decision. It's like pushing the model to like overutilize, basically. He's over he's overclocking his agents. This is interesting too. Like I think one of the things with the like I mean, I can get into a long tangent about this, but we've talked about the goal on this show before, which was a book about in the seventies about like applying Toyota manufacturing principles to factories in the US.
+
+@vaibcode (27:55.597)
+Yeah. Exactly.
+
+@dexhorthy (28:11.65)
+And the thing that everyone was obsessed about through most of the this century was like, hey, okay, we have this station, we have this machine in the factory, it needs to be utili because it it costs time and money to turn it on, and it costs time and money to turn it off. And so when it's on, it needs to be busy. If it's sitting idle, that's a problem. And this guy, Eli Goldrat, basically wrote this book that tried to articulate that, like, actually having every machine in your factory at full utilization.
+
+Is going to slow you down because the only one that matters is the bottleneck. And if you if you have a faster machine that is on all the time, it's just gonna accumulate a bunch of work in progress in front of the bottleneck. And then then like basically work in progress is like working capital that is not being exercised. It slows down everything else in the factory, and you're sitting on a bunch of inventory that you can't actually get value from. And so like
+
+@vaibcode (28:44.556)
+Is the slowest, exactly.
+
+@dexhorthy (29:06.316)
+the the shifting from the like, hey, we need to utilize every slot in the factory to the max to, hey, we need to actually like minimize the flow of work so that it only like caps out whatever whatever machine caps out first on throughput, we want to optimize the flow of work so we don't have a bunch of work in progress sitting at every stage.
+
+@vaibcode (29:26.732)
+Yeah, and the main benefit of that just efficiency. If you're only doing work that needs to happen right now, you gain efficiency. You you pay a tax, yeah, that you don't need to by doing extra work you don't have to.
+
+@dexhorthy (29:37.506)
+So it may yeah, go ahead.
+
+@vaibcode (29:45.388)
+Okay. So I think
+
+@dexhorthy (29:46.606)
+So this is the thing, right? So all the agents have different have different copies of the game and they're not in sync. And he has identified that like, the way you give them all the same working copy is with version control.
+
+@vaibcode (29:53.322)
+Yeah.
+
+Yeah, but what's amazing is I think this goes back to again, like, do you have to read a book? And like I think a lot of people say, y you you have to use Git to know Git, but like at some point, just by interacting with this agent, he saw it keep referring to Git probably. He probably kept asking it, like, Do you want Git? Do you want Git? Do you want Git? And he's probably like, I don't know what it is, just use the thing. And I think this goes back to like if you use the tool enough, you don't need the book.
+
+@dexhorthy (30:13.346)
+Yeah.
+
+@vaibcode (30:25.011)
+Using and like L LMs have encouraged this more than anything else. And I think before the only domain where you could really do this was sports or like apprenticeship. Like if you're going to be a plumber, you could like by solving enough or like a car mechanic is a better idea. Like by hanging around enough problems with cars, you will eventually know things about cars. I think it's the same thing here.
+
+@dexhorthy (30:42.794)
+Okay. Okay.
+
+@vaibcode (31:12.28)
+Ha ha ha.
+
+@dexhorthy (31:13.774)
+Ha ha ha.
+
+@vaibcode (31:15.054)
+Another vocab another vocab you will learn is Tybo.
+
+@dexhorthy (31:18.35)
+Yeah, if you wanna be a legendary prompter, you have to know who Tebow is. If you wanna be a legendary vibe coder, figure out who Tebow is and figure out how to use him.
+
+@vaibcode (31:24.046)
+Hibo.
+
+@vaibcode (31:46.553)
+That's cool. I think this is another super underutilized thing. the fact that he's putting images right in here is fantastic. This is really good prompting, especially in a world again where you don't know the domain. Voice and images are your hack to putting the system to understanding what you want without having to like find the right magical words.
+
+@dexhorthy (32:07.5)
+Yep, your job is to articulate to the model as cleanly and effectively as possible what you want.
+
+@vaibcode (32:13.948)
+there's a thing that I don't think he really has to worry about, this context thing. He's just close it. It doesn't matter. He's not gonna know what to do at what point. He's just wasting his time. I unless he's just doing this, like it's like distraction in my opinion.
+
+@dexhorthy (32:24.972)
+Yeah, if unless you're doing very, very performance sensitive work where either like the cost or the latency or you're like right at the frontier of what the model can can accomplish reliably, or you're doing something that it can't accomplish reliably, like I don't look at the con I mean th he has his out of compact set to four hundred K or whatever, or three fifty K. That's plenty.
+
+@vaibcode (32:35.118)
+Yeah.
+
+@dexhorthy (32:48.042)
+don't don't try to get the million context window, but use the defaults from the model is fine. If you're going around trying to like think you're hacking the system by like d finding the secret settings that let you use the whole million million tokens, like don't do that. This is correct.
+
+@vaibcode (32:48.396)
+Yeah, compaction is perfect.
+
+@dexhorthy (33:16.354)
+my god. Did you just increase the playback speed?
+
+@vaibcode (33:19.87)
+Yeah, you don't like one point five? I usually watch a two and a half X.
+
+@dexhorthy (33:23.402)
+I know, but it's already so intense. Alright, let's go. Let's try it.
+
+@vaibcode (34:16.175)
+So I think there's one big takeaway that I would have. If I were him, there's one thing that I would do dramatically differently. I think there's a thing that I've noticed, what's his face does, Jared does, which like while he's coding, he looks at the code. Obviously, XQC cannot look at the code. But one thing that I think he could do is while his agents are working, he should constantly be trying to break the game.
+
+Like on one screen, like as soon as he prompts, he should just go back and he should tell his agents to keep one persistent latest version of the game around. And he basically has two jobs prompting the system to change the system and changing that main one, or playing the thing and finding and breaking it. And just constantly giving it ideas. and the third job.
+
+@dexhorthy (34:58.56)
+Yeah, he's asking for little updates and it's putting screenshots in the chat. But yeah, I think the next level would be like I'm surprised he's not here using the app live as these things are going. I mean you see him he's going around and looking at it, but he's not playing it like live the whole time.
+
+@vaibcode (35:09.164)
+Yeah, and maybe it's yeah, yeah. Exactly. And then the and then the next thing that I would do if I were him is exactly what I was showing earlier with the decisions thing. He basically has three jobs. Find issues with the current system that he doesn't like, tell the thing what to do, and then basically go through a backlog of decisions that the model is constantly proposing to him. And it's just a backlog that he's interacting with. And rather than interacting in the chat form, I would just tell it to build him a little thing that shows him
+
+Like A, B, C, D, E, here are the options that I want. Exactly. He needs a review queue where like decisions are just constantly being presented.
+
+@dexhorthy (35:40.822)
+His review queue kind of thing. Well
+
+@dexhorthy (35:48.024)
+Well, and I I don't I don't know, like I think people do kind of get like question fatigue of like you're asking me, you're asking me, you're asking me, I'm tired of asking questions. I'm like accepting the recommendation most of the time. Like, why do I have to wait for an inference turn in between every answer? even if it's only a couple seconds. So it's like, even if it's not here's the options, it's like here's the decision I made, here's the decision I made. And you can r like just be aware of like the decisions being made, whether you have the alternatives presented or not.
+
+@vaibcode (36:12.523)
+Exactly.
+
+@dexhorthy (36:16.002)
+But also like letting the model go ahead with what it its recommendation is and then you're kind of like almost like jit just in just in time deciding as the decisions are made, you're, you know, a couple minutes behind re steering certain things.
+
+@vaibcode (36:28.504)
+That's literally what I do here. The model comes with a recommended choice and I just keep reading and I tell the model you can make a some recommendation through a background agent, just be ready to revert once the main thread gets an update if it needs to. And it helps a lot in terms of parallelism. The last thing that I would recommend, if I were him, is I would strongly, strongly recommend that he put together a glossary. I see him constantly switching words around all over the case, and that's fine.
+
+But the problem is like your context window, especially when you're non technical, like the glossary not the technical glossary, I the glossary for his product. Like name things. And I loved how he did that with I'm uniques are things that I'm calling giving it. Or like a unique is the name I'm giving it, but you'll have to come up with your own name. That's fantastic. But he needs to like basically have a running like he has all these things on screen. I would literally build a little module that shows a glossary of all the new words.
+
+that are going on around right now and how they're used. So he can use those words as a reminder to himself all the time of like what happens. And if he wants, he can even do that with software. He would be like, here's a software glossary.
+
+@dexhorthy (37:33.39)
+Well
+
+So yeah, I think I think the downside that you're seeing is like he he keeps like using these terms and then redefining them for the model just so like to make sure it knows what he means by that. That might also just be because he's on stream though. Like and then if someone jumps into the middle of the stream they might not know what that word means. But I I agree with the approach.
+
+@vaibcode (37:51.138)
+Yeah, yeah, but I'm saying like he should just build a little build a streamer widget that just shows him all the vocabulary that he's been using. So that way he's like if the model invents like uniques are now this word, like hubla, he just starts using hubla to talk to the model and it's consistent from there for down. It'll just help reinforce the system a lot.
+
+@dexhorthy (38:10.51)
+Alright.
+
+@vaibcode (38:18.827)
+shit, he just did that. Sorry.
+
+@dexhorthy (38:21.582)
+Yep.
+
+@vaibcode (39:23.288)
+He he can't tell if things are running locally or on the cloud. That's kind of insane.
+
+@dexhorthy (39:29.302)
+he had the model explain it to him. He was like the blender runs on your machine, the agents run on my machine.
+
+@vaibcode (39:31.276)
+Yeah.
+
+He's still not getting it though.
+
+@vaibcode (39:40.522)
+He doesn't understand what like it's just vocabulary, I think. Yeah, he doesn't get what's happening remotely versus cloud.
+
+@dexhorthy (40:04.393)
+Ha ha ha.
+
+@vaibcode (40:05.15)
+Ha ha
+
+@vaibcode (40:24.032)
+I love that he uses Claude to talk to Codex. This is actually a pretty probably a good hack for anyone that's non technical.
+
+@dexhorthy (40:29.73)
+This is every developer comes to this point at all Kyle used to always say, like, man, I had to t get used to talking to Codecs because it's the feeling of like talking to someone who's twenty IQ points higher than you and doesn't know how to like dumb their shit down.
+
+@vaibcode (40:43.444)
+Yeah, and it's not just Codex. In his case, he basically gets a free translator. Like co Claude is like, this guy's a dumbass and doesn't know any software engineering. Let me explain to him the most basic way possible. But then Claude can have that high level conversation with Codex. And I think that's actually in some sense, like that's kind of what you want. It's like it's very useful to have your agents recognize what you do know and don't know and have a different agent that only does that doesn't have to care about that context.
+
+@dexhorthy (41:13.228)
+Yep. No, I I like it and it's yeah, go ahead. No, I I I I totally agree.
+
+@vaibcode (41:13.569)
+At all.
+
+@vaibcode (41:36.392)
+You know what else I would do if I were him? I would tell Claude his thing that talks the codex. I would tell it at one simple win would just be like, tell it, talk back to me like I talk to you. And I think that would make it a lot more easier to digest and really toil down the like verbosity that's using, even over here.
+
+@dexhorthy (41:57.838)
+Yeah.
+
+@vaibcode (42:33.751)
+It's so interesting. He's using like fear prompting. I remember when that thing was going around for a while, like you like basically the equivalent of make no mistakes. Which is like if you do this wrong, I'm gonna k exactly. And I think that's a very interesting approach here.
+
+@dexhorthy (42:37.259)
+Yeah.
+
+@dexhorthy (42:42.862)
+It was like, do this correctly or my grandma will die or whatever.
+
+@vaibcode (43:32.494)
+Okay. One second. one second, Dexter. I think my audio cut off.
+
+I think if I were to summarize everything here, I we've wa been watching this for a while, I suspect we'll go through and see the same thing over and over again. not in a bad way, just in in a good way. Like what's the main thing that you would really take away from what people should and should not do here?
+
+@dexhorthy (43:59.862)
+@vaibcode (44:01.773)
+Also one second, I can't hear you.
+
+@dexhorthy (44:04.022)
+Yeah, yeah. So I think I think what's what's key here, while Vybov you know addresses his technical difficulties or whatever it is,
+
+I can I can we can hear you, man. We can hear you dropping F bombs on the stream. All right. He's gonna go figure that out. we do have the picture of Vibov covered in microphones and speakers, that that that nano banana made. But yeah, I mean I think there's a question in the chat is like, are you bashing XQC? Like, sorry, just tuned in. no, we are not bashing XQC. I think the the goal here is to look at what he's doing, what he's learned, and talk about one, what works
+
+@vaibcode (44:15.774)
+What the fuck? My audio died.
+
+@dexhorthy (44:43.31)
+And maybe if you wanna get into a swarm voice prompting and and shouting at all your agents, what you what improvements you might make to to make that happen. So
+
+@dexhorthy (45:00.898)
+Let's see. Folks, I don't know if we're gonna get Vibov back. so I think this is it for today. I hope you had a good time. we'll do a quick outro. so in this week's episode of AI That Works, we looked into some of the hype. we did a little reaction video to XQC and his prompting techniques. we found a lot of things that we liked. We found a lot of things that we would maybe do a little bit differently. so if you're new to AI coding, AI prompting, you want to make games, etc.
+
+some good advice in here and a little bit of the why behind some of the things that maybe XQC discovered organically or through feedback from his audience, why they work and why some of the things might not work so well. it was a fun time, a little bit of a good just very I was very entertained. We had a good time. So thank you all for for for for chiming in and let's get into it.
+
+@dexhorthy (45:57.582)
+All right, thanks everybody. Have a great day.
+
